@@ -5,9 +5,9 @@
   import Stack from "../../components/Stack.svelte";
   import { actions, type IActions, type ISettings } from "../../stores";
   import {
-    setCardAppearance,
-    type ICardSize,
     createCardAppearance,
+    type ICardAppearance,
+    type ICardSize,
   } from "../../utils/card";
   import {
     deal,
@@ -30,21 +30,19 @@
 
   let mainWidth: number;
   let mainHeight: number;
+  let defaultSize: ICardSize = "bridge";
 
-  let appearance = createCardAppearance((settings: ISettings) => ({
-    size: settings.size === "default" ? "bridge" : settings.size,
-    fourColor: settings.colors === "four-color",
-  }));
+  const getAppearanceFn =
+    (fallbackSize: ICardSize) =>
+    ({ size, colors }: ISettings): ICardAppearance => ({
+      size: size === "default" ? fallbackSize : size,
+      fourColor: colors === "four-color",
+    });
 
-  $: {
-    const defaultSize: ICardSize =
-      mainWidth < 800 || mainHeight < 400 ? "small" : "bridge";
+  const appearance = createCardAppearance(getAppearanceFn(defaultSize));
 
-    setCardAppearance((settings: ISettings) => ({
-      size: settings.size === "default" ? defaultSize : settings.size,
-      fourColor: settings.colors === "four-color",
-    }));
-  }
+  $: defaultSize = mainWidth < 800 || mainHeight < 400 ? "small" : "bridge";
+  $: appearance.setAppearanceFn(getAppearanceFn(defaultSize));
 
   let pilesHistory = [deal()];
   let events = [newEvent("start")];

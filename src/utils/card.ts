@@ -1,5 +1,5 @@
 import { getContext, setContext } from "svelte";
-import { get, writable, type Writable } from "svelte/store";
+import { derived, writable, type Readable } from "svelte/store";
 
 import { settings as settingsStore, type ISettings } from "../stores";
 
@@ -30,38 +30,34 @@ export interface ICardAppearance {
   fourColor: boolean;
 }
 
-const defaultCardAppearance: ICardAppearance = {
-  size: "bridge",
-  fourColor: false,
-};
-
-type IAppearanceFn = (settings: ISettings) => ICardAppearance;
+export type IAppearanceFn = (settings: ISettings) => ICardAppearance;
 export const defaultAppearanceFn: IAppearanceFn = ({ size, colors }) => ({
   size: size === "default" ? "poker" : size,
   fourColor: colors === "four-color",
 });
 
+export interface ICardAppearanceStore extends Readable<ICardAppearance> {
+  setAppearanceFn: (appearanceFn: IAppearanceFn) => void;
+}
+
 export const createCardAppearance = (
-  appearanceFn: IAppearanceFn,
-): Writable<ICardAppearance> => {
-  const appearance = writable<ICardAppearance>(defaultCardAppearance, (set) => {
-    settingsStore.subscribe((settings) => set(appearanceFn(settings)));
-    return () => undefined;
-  });
-  setContext<Writable<ICardAppearance>>(cardAppearanceKey, appearance);
+  initialAppearanceFn: IAppearanceFn,
+): ICardAppearanceStore => {
+  const appearanceFnStore = writable<IAppearanceFn>(initialAppearanceFn);
+  const { subscribe } = derived(
+    [settingsStore, appearanceFnStore],
+    ([$settings, $appearanceFn]) => $appearanceFn($settings),
+  );
+  const appearance: ICardAppearanceStore = {
+    subscribe,
+    setAppearanceFn: appearanceFnStore.set,
+  };
+  setContext<Readable<ICardAppearance>>(cardAppearanceKey, appearance);
 
   return appearance;
 };
 
-export const getCardAppearance = (): Writable<ICardAppearance> => {
-  const appearance = getContext<Writable<ICardAppearance>>(cardAppearanceKey);
+export const getCardAppearance = (): Readable<ICardAppearance> => {
+  const appearance = getContext<Readable<ICardAppearance>>(cardAppearanceKey);
   return appearance;
-};
-
-export const setCardAppearance = (appearanceFn: IAppearanceFn): void => {
-  const appearance = getContext<Writable<ICardAppearance>>(cardAppearanceKey);
-  if (appearance) {
-    const settings = get(settingsStore);
-    appearance.set(appearanceFn(settings));
-  }
 };

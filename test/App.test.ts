@@ -1,9 +1,10 @@
 import "@testing-library/jest-dom";
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import * as focusTrap from "focus-trap";
 
 import App from "../src/App.svelte";
+import { settings } from "../src/stores";
 
 import {
   checkDeckHasAceOfSpades,
@@ -13,6 +14,14 @@ import {
 
 vi.mock("focus-trap", { spy: true });
 vi.mocked(focusTrap.createFocusTrap).mockImplementation(createFocusTrapMock);
+
+beforeEach(() => {
+  settings.set({
+    game: "pileon",
+    colors: "default",
+    size: "default",
+  });
+});
 
 it("displays shuffle and undo buttons", async () => {
   const { container } = render(App);
@@ -108,3 +117,37 @@ it("allows shuffling the deck", async () => {
   await checkDeckHasAceOfSpades(deck);
   await screen.findByLabelText("Shuffle the deck");
 }, 10e3);
+
+it("keeps default small card size when changing colors in pileon", async () => {
+  const { container } = render(App);
+
+  const cards = container.getElementsByClassName("card");
+  expect(cards).toHaveLength(54);
+  expect(cards[0]).toHaveClass("small");
+  expect(cards[0]).not.toHaveClass("bridge");
+  expect(cards[0]).not.toHaveClass("fourColor");
+
+  await userEvent.click(await screen.findByLabelText("Menu"));
+  await userEvent.click(await screen.findByText("four-color"));
+
+  expect(cards[0]).toHaveClass("fourColor");
+  expect(cards[0]).toHaveClass("small");
+  expect(cards[0]).not.toHaveClass("bridge");
+
+  await userEvent.click(await screen.findByText("standard"));
+
+  expect(cards[0]).not.toHaveClass("fourColor");
+  expect(cards[0]).toHaveClass("small");
+  expect(cards[0]).not.toHaveClass("bridge");
+
+  await userEvent.click(await screen.findByText("poker"));
+  expect(cards[0]).not.toHaveClass("small");
+  expect(cards[0]).not.toHaveClass("bridge");
+
+  const sizeRow = screen.getByText("Size:").closest("tr");
+  expect(sizeRow).not.toBeNull();
+  await userEvent.click(within(sizeRow!).getByText("default"));
+
+  expect(cards[0]).toHaveClass("small");
+  expect(cards[0]).not.toHaveClass("bridge");
+});
