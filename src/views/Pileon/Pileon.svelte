@@ -21,6 +21,12 @@
     calculateTableEmSize,
     isCompleted,
   } from "../../utils/pileon";
+  import {
+    getKeyboardLayout,
+    getKeyLabel,
+    getStackShortcuts,
+    type KeyboardLayout,
+  } from "../../utils/shortcuts";
   import { getStackDataTransfer, stackWidthEm } from "../../utils/stack";
   import { newEvent } from "../../utils/statistics";
 
@@ -144,6 +150,41 @@
   const d = $derived(calculateDimensions(size, mainWidth, mainHeight));
   const [tableWidth5x3] = $derived(calculateTableEmSize(size, 5, 3));
 
+  const stacks: Stack[] = $state([]);
+  const shortcuts = $derived(getStackShortcuts(d.columns, d.rows));
+  let keyboardLayout = $state.raw<KeyboardLayout>();
+  let showShortcuts = $state(false);
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Tab") {
+      showShortcuts = true;
+    }
+
+    const index = shortcuts.indexOf(e.code);
+    if (
+      index === -1 ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      // Keep the focus in the open dialog
+      document.querySelector("[role=dialog]") !== null
+    ) {
+      return;
+    }
+
+    e.preventDefault();
+    showShortcuts = true;
+    stacks[index].focus();
+  };
+
+  const onPointerDown = () => {
+    showShortcuts = false;
+  };
+
+  onMount(async () => {
+    keyboardLayout = await getKeyboardLayout();
+  });
+
   onMount(() => {
     actions.update((prev: IActions) => ({ ...prev, help, shuffle, undo }));
   });
@@ -158,6 +199,7 @@
   });
 </script>
 
+<svelte:window onkeydown={onKeyDown} onpointerdown={onPointerDown} />
 <main
   bind:clientHeight={mainHeight}
   bind:clientWidth={mainWidth}
@@ -168,6 +210,7 @@
   {#each piles as pile, index (index)}
     <div class="pile">
       <Stack
+        bind:this={stacks[index]}
         cards={pile}
         closed={donePiles.includes(index)}
         selectedCardsN={selectedPile === index ? selectedCards.length : 0}
@@ -177,6 +220,9 @@
         onDrop={handleDrop(index)}
         onAutoMove={handleAutoMove(index)}
         onSelect={handleSelect(index)}
+        shortcut={shortcuts[index] &&
+          getKeyLabel(shortcuts[index], keyboardLayout)}
+        showShortcut={showShortcuts}
       />
     </div>
   {/each}

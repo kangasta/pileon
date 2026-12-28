@@ -167,3 +167,49 @@ it("allows moving cards and undoing the move with keyboard", async () => {
   expect(getStack(2)).toHaveAccessibleName(/ace of clubs/);
   expect(getStack(15)).toHaveAccessibleName("Stack 15: empty.");
 });
+
+it("moves focus to a stack with keyboard shortcuts", async () => {
+  render(App);
+  expect(screen.queryByText("Q", { selector: "kbd" })).not.toBeInTheDocument();
+
+  await userEvent.keyboard("w");
+  expect(getStack(2)).toHaveFocus();
+  expect(getStack(2)).toHaveAttribute(
+    "aria-keyshortcuts",
+    "W Shift+Enter Shift+Space",
+  );
+  expect(
+    within(getStack(1)).getByText("Q", { selector: "kbd" }),
+  ).toBeInTheDocument();
+
+  await userEvent.keyboard("{Enter}q{Enter}");
+  expect(getStack(1)).toHaveAccessibleName("Stack 1: closed, aces.");
+});
+
+it("displays keyboard shortcuts only when navigating with keyboard", async () => {
+  render(App);
+
+  await userEvent.tab();
+  expect(
+    within(getStack(15)).getByText("B", { selector: "kbd" }),
+  ).toBeInTheDocument();
+
+  await userEvent.click(getStack(2));
+  expect(
+    within(getStack(15)).queryByText("B", { selector: "kbd" }),
+  ).not.toBeInTheDocument();
+});
+
+it("ignores keyboard shortcuts with modifiers and open dialogs", async () => {
+  render(App);
+
+  await userEvent.keyboard(
+    "w{Control>}q{/Control}{Meta>}q{/Meta}{Alt>}q{/Alt}",
+  );
+  expect(getStack(2)).toHaveFocus();
+
+  await userEvent.click(screen.getByRole("button", { name: "Help" }));
+  await screen.findByRole("dialog");
+  await userEvent.keyboard("q");
+  expect(getStack(1)).not.toHaveFocus();
+});

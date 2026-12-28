@@ -51,4 +51,9 @@
     <kbd>Shift</kbd> + <kbd>Enter</kbd> or <kbd>Shift</kbd> + <kbd>Space</kbd>
     to automatically move cards from the pile to an available target pile.
   </p>
+  <p>
+    Unless the window is tall and narrow, you can also move directly to a pile
+    by pressing the key displayed below it. The keys are displayed when you use
+    the keyboard to move between the piles.
+  </p>
 </Modal>
