@@ -63,13 +63,14 @@
     <div class="drawer">
       <ul>
         <li>
-          <SettingToggle target="game" value="pileon"
-            >Pileon solitaire</SettingToggle
-          >
+          <SettingToggle target="game" value="pileon">
+            Pileon solitaire
+          </SettingToggle>
         </li>
         <li>
-          <SettingToggle target="game" value="deck">Deck of cards</SettingToggle
-          >
+          <SettingToggle target="game" value="deck">
+            Deck of cards
+          </SettingToggle>
         </li>
       </ul>
       <div class="whitespace"></div>
@@ -78,24 +79,24 @@
         <tbody>
           <tr>
             <th>Colors:</th>
-            <td
-              ><SettingToggle target="colors" value="default" /> / <SettingToggle
+            <td>
+              <SettingToggle target="colors" value="default" /> / <SettingToggle
                 target="colors"
                 value="standard"
-              /> / <SettingToggle target="colors" value="four-color" /></td
-            >
+              /> / <SettingToggle target="colors" value="four-color" />
+            </td>
           </tr>
           <tr>
             <th>Size:</th>
-            <td
-              ><SettingToggle target="size" value="default" /> / <SettingToggle
+            <td>
+              <SettingToggle target="size" value="default" /> / <SettingToggle
                 target="size"
                 value="bridge"
               /> / <SettingToggle target="size" value="poker" /> / <SettingToggle
                 target="size"
                 value="small"
-              /></td
-            >
+              />
+            </td>
           </tr>
         </tbody>
       </table>
