@@ -1,6 +1,10 @@
 import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
-import import_ from "eslint-plugin-import";
+import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
+import {
+  createNodeResolver,
+  flatConfigs as importConfigs,
+} from "eslint-plugin-import-x";
 import svelte from "eslint-plugin-svelte";
 import svelteParser from "svelte-eslint-parser";
 import { configs as tsConfigs, parser as tsParser} from "typescript-eslint";
@@ -8,8 +12,8 @@ import { configs as tsConfigs, parser as tsParser} from "typescript-eslint";
 export default defineConfig([
   { ignores: ["dist/"] },
   js.configs.recommended,
-  import_.flatConfigs.recommended,
-  import_.flatConfigs.typescript,
+  importConfigs.recommended,
+  importConfigs.typescript,
   ...tsConfigs.recommended,
   ...svelte.configs["flat/recommended"],
   {
@@ -23,10 +27,10 @@ export default defineConfig([
   },
   {
     settings: {
-      "import/resolver": {
-        typescript: true,
-        node: true,
-      },
+      "import-x/resolver-next": [
+        createNodeResolver(),
+        createTypeScriptImportResolver(),
+      ],
     },
     rules: {
       "no-console": "error",
@@ -39,7 +43,7 @@ export default defineConfig([
           caughtErrorsIgnorePattern: "^_$",
         },
       ],
-      "import/order": [
+      "import-x/order": [
         "error",
         {
           alphabetize: {
