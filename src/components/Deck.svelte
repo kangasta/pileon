@@ -1,26 +1,41 @@
 <script lang="ts">
-  import { Card as ICard } from "two-to-seven-triple-draw";
+  import { untrack } from "svelte";
+  import type { Card as ICard } from "two-to-seven-triple-draw";
 
   import { getCardAppearance } from "../utils/card";
   import { onSpecificKey } from "../utils/events";
 
   import Card from "./Card.svelte";
 
+  interface IProps {
+    numCards?: number;
+    numDecks?: number;
+    /** Which card to display: `null` for hidden card, `undefined` for empty deck. */
+    topCard: ICard | null | undefined;
+    numShadows?: number;
+    shuffleAnimationSteps?: number;
+    shuffleAnimationMaxDistanceEm?: number;
+    shuffleAnimationMaxRotateDeg?: number;
+    onClick?: () => void;
+  }
+
+  let {
+    numCards = 52,
+    numDecks = 1,
+    topCard,
+    numShadows = 10,
+    shuffleAnimationSteps = 4,
+    shuffleAnimationMaxDistanceEm = 0.8,
+    shuffleAnimationMaxRotateDeg = 7,
+    onClick = () => {},
+  }: IProps = $props();
+
   const cardAppearance = getCardAppearance();
-  $: bridge = $cardAppearance?.size === "bridge";
-  $: small = $cardAppearance?.size === "small";
+  const bridge = $derived($cardAppearance?.size === "bridge");
+  const small = $derived($cardAppearance?.size === "small");
 
-  export let numCards = 52;
-  export let numDecks = 1;
-  /** Which card to display: `null` for hidden card, `undefined` for empty deck. */
-  export let topCard: ICard | null | undefined = null;
-  export let numShadows = 10;
-  export let shuffleAnimationSteps = 4;
-  export let shuffleAnimationMaxDistanceEm = 0.8;
-  export let shuffleAnimationMaxRotateDeg = 7;
-  export let onClick = () => {};
-
-  let shuffleAnimationStep = 0;
+  let shuffleAnimationStep = $state(0);
+  const shuffling = $derived(shuffleAnimationStep > 0);
 
   function getShadowTranslate(
     iShadow: number,
@@ -62,7 +77,7 @@
     }
   }
 
-  $: shadows =
+  const shadows = $derived(
     topCard === undefined
       ? []
       : shuffling
@@ -78,33 +93,37 @@
             card: undefined,
             shadow: true,
             transform: getShadowTranslate(i, numCards, numDecks, numShadows),
-          }));
-  $: shuffling = shuffleAnimationStep > 0;
-  $: if (
-    topCard === null &&
-    numCards === 52 * numDecks &&
-    shuffleAnimationSteps > 0
-  ) {
-    // Number of steps plus start and end frames
-    shuffleAnimationStep = shuffleAnimationSteps + 2;
-    handleShuffleStep();
-  }
+          })),
+  );
 
-  $: deckLabel = topCard === undefined ? "Shuffle the deck" : "Draw a card";
+  // Start the animation before updating the DOM to avoid displaying the deck without it.
+  $effect.pre(() => {
+    if (
+      topCard === null &&
+      numCards === 52 * numDecks &&
+      shuffleAnimationSteps > 0
+    ) {
+      // Number of steps plus start and end frames
+      shuffleAnimationStep = shuffleAnimationSteps + 2;
+      // The animation updates the step it reads, so the step must not trigger this effect.
+      untrack(handleShuffleStep);
+    }
+  });
+
+  const deckLabel = $derived(
+    topCard === undefined ? "Shuffle the deck" : "Draw a card",
+  );
 </script>
 
 <div
   aria-label={deckLabel}
   aria-disabled={shuffling}
-  class="deck"
-  class:bridge
-  class:small
-  class:shuffling
+  class={["deck", { bridge, small, shuffling }]}
   role="button"
-  on:keydown={onSpecificKey(["Space", "Enter"], handleClick, {
+  onkeydown={onSpecificKey(["Space", "Enter"], handleClick, {
     preventDefault: true,
   })}
-  on:click={handleClick}
+  onclick={handleClick}
   tabindex="0"
 >
   <div aria-atomic="true" aria-live="polite">

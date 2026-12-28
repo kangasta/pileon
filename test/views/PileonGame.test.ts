@@ -1,0 +1,155 @@
+import "@testing-library/jest-dom/vitest";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/svelte";
+import userEvent from "@testing-library/user-event";
+import * as focusTrap from "focus-trap";
+import { Cards } from "two-to-seven-triple-draw";
+
+import App from "../../src/App.svelte";
+import * as pileon from "../../src/utils/pileon";
+import { createFocusTrapMock } from "../utils";
+
+vi.mock("focus-trap", { spy: true });
+vi.mocked(focusTrap.createFocusTrap).mockImplementation(createFocusTrapMock);
+
+vi.mock("../../src/utils/pileon", { spy: true });
+
+const ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K"];
+
+/** Piles where the game is completed by moving the ace from stack 2 to stack 1. */
+const almostCompletedPiles = (): pileon.Piles => [
+  [...new Cards("A♠ A♥ A♦")],
+  [...new Cards("A♣")],
+  ...ranks.map((rank) => [
+    ...new Cards(["♠", "♥", "♦", "♣"].map((suit) => rank + suit).join(" ")),
+  ]),
+  [],
+];
+
+const getStack = (n: number) =>
+  screen.getByLabelText(new RegExp(`^Stack ${n}:`));
+
+const getStatistic = (dialog: HTMLElement, label: string) =>
+  within(dialog).getByText(label).closest("tr")?.querySelector("td");
+
+beforeEach(() => {
+  vi.mocked(pileon.deal).mockReturnValueOnce(almostCompletedPiles());
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.mocked(focusTrap.createFocusTrap).mockImplementation(createFocusTrapMock);
+});
+
+it("displays statistics when the game is completed", async () => {
+  const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+  render(App);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+  now.mockReturnValue(6000);
+  await userEvent.click(getStack(2));
+  await userEvent.click(getStack(1));
+
+  const dialog = await screen.findByRole("dialog", { name: "Completed" });
+  expect(getStatistic(dialog, "Elapsed time:")).toHaveTextContent("5 s");
+  expect(getStatistic(dialog, "Total moves:")).toHaveTextContent("1");
+
+  // Elapsed time should not increase after the game has been completed
+  now.mockReturnValue(60000);
+  await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Completed" }));
+  const reopened = await screen.findByRole("dialog", { name: "Completed" });
+  expect(getStatistic(reopened, "Elapsed time:")).toHaveTextContent("5 s");
+});
+
+it("counts undone moves", async () => {
+  render(App);
+
+  await userEvent.click(getStack(2));
+  await userEvent.click(getStack(1));
+  await screen.findByRole("dialog", { name: "Completed" });
+
+  await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(getStack(2)).toHaveAccessibleName(/ace of clubs/);
+
+  await userEvent.click(getStack(2));
+  await userEvent.click(getStack(1));
+  const dialog = await screen.findByRole("dialog", { name: "Completed" });
+  expect(getStatistic(dialog, "Significant moves:")).toHaveTextContent("1");
+  expect(getStatistic(dialog, "Total moves:")).toHaveTextContent("3");
+  expect(getStatistic(dialog, "Undone moves:")).toHaveTextContent("1");
+});
+
+it("allows starting a new game from the completed dialog", async () => {
+  render(App);
+
+  await userEvent.click(getStack(2));
+  await userEvent.click(getStack(1));
+  const dialog = await screen.findByRole("dialog", { name: "Completed" });
+
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Shuffle" }),
+  );
+  await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  expect(getStack(14)).toHaveAccessibleName(/empty/);
+  expect(getStack(15)).toHaveAccessibleName(/empty/);
+});
+
+it("moves cards automatically on double-click", async () => {
+  render(App);
+
+  await fireEvent.dblClick(getStack(2));
+
+  await waitFor(() =>
+    expect(getStack(1)).toHaveAccessibleName("Stack 1: closed, aces."),
+  );
+  expect(getStack(2)).toHaveAccessibleName("Stack 2: empty.");
+});
+
+it("moves cards with drag-and-drop", async () => {
+  render(App);
+
+  const data: Record<string, string> = {};
+  const dataTransfer = {
+    setData: (type: string, value: string) => (data[type] = value),
+    getData: (type: string) => data[type],
+  };
+  const source = getStack(2);
+  expect(source).toHaveAttribute("draggable", "true");
+
+  await fireEvent.dragStart(source, { dataTransfer });
+  // fireEvent returns false when preventDefault was called, i.e. drop is allowed
+  expect(await fireEvent.dragOver(getStack(1), { dataTransfer })).toBe(false);
+  await fireEvent.drop(getStack(1), { dataTransfer });
+
+  await waitFor(() =>
+    expect(getStack(1)).toHaveAccessibleName("Stack 1: closed, aces."),
+  );
+  expect(getStack(2)).toHaveAccessibleName("Stack 2: empty.");
+});
+
+it("allows moving cards and undoing the move with keyboard", async () => {
+  render(App);
+
+  getStack(2).focus();
+  await userEvent.keyboard("{Enter}");
+  expect(getStack(2)).toHaveAccessibleName(/1 cards selected/);
+
+  getStack(15).focus();
+  await userEvent.keyboard(" ");
+  expect(getStack(2)).toHaveAccessibleName("Stack 2: empty.");
+  expect(getStack(15)).toHaveAccessibleName(/ace of clubs/);
+
+  await userEvent.keyboard("{Control>}z{/Control}");
+  expect(getStack(2)).toHaveAccessibleName(/ace of clubs/);
+  expect(getStack(15)).toHaveAccessibleName("Stack 15: empty.");
+});

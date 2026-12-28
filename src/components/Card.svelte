@@ -7,39 +7,46 @@
   import ScreenReaderOnly from "./ScreenReaderOnly.svelte";
   import Suit from "./Suit.svelte";
 
-  const cardAppearance = getCardAppearance();
-  $: bridge = $cardAppearance.size === "bridge";
-  $: small = $cardAppearance.size === "small";
-  $: fourColor = $cardAppearance.fourColor;
+  interface IProps {
+    card?: Card | null;
+    empty?: boolean;
+    shadow?: boolean;
+    stack?: "left";
+  }
 
-  export let card: Card | null = null;
-  export let empty = false;
-  export let shadow = false;
-  export let stack: "left" | undefined = undefined;
+  let { card = null, empty = false, shadow = false, stack }: IProps = $props();
+
+  const cardAppearance = getCardAppearance();
+  const bridge = $derived($cardAppearance.size === "bridge");
+  const small = $derived($cardAppearance.size === "small");
+  const fourColor = $derived($cardAppearance.fourColor);
 
   const labels = ["top", "bottom"];
 
-  $: hidden = card === null && !shadow;
-  $: visible = !(empty || hidden || shadow);
+  const hidden = $derived(card === null && !shadow);
+  const visible = $derived(!(empty || hidden || shadow));
 
-  $: rank =
+  const rank = $derived(
     (visible &&
       card?.toString(Card.StringType.ShortValue).replace("T", "10")) ||
-    "";
-  $: suit = (visible && card?.toString(Card.StringType.LongSuit)) || "";
-  $: face = visible && (card?.num ?? 0) % 13 > 9;
-  $: text = (visible && card?.toString(Card.StringType.Long)) || "";
+      "",
+  );
+  const suit = $derived(
+    (visible && card?.toString(Card.StringType.LongSuit)) || "",
+  );
+  const face = $derived(visible && (card?.num ?? 0) % 13 > 9);
+  const text = $derived(
+    (visible && card?.toString(Card.StringType.Long)) || "",
+  );
 </script>
 
 <div
-  class="card {suit} stack-{stack}"
-  class:bridge
-  class:small
-  class:fourColor
-  class:empty
-  class:hidden
-  class:shadow
-  class:visible
+  class={[
+    "card",
+    suit,
+    stack && `stack-${stack}`,
+    { bridge, small, fourColor, empty, hidden, shadow, visible },
+  ]}
 >
   {#if visible}
     <ScreenReaderOnly>{text}</ScreenReaderOnly>
@@ -49,7 +56,7 @@
       <div class="rank rank-{rank}">{rank}</div>
       <div class="suit"><Suit {suit} /></div>
     </div>
-    <div class="center" class:face>
+    <div class={["center", { face }]}>
       {#if !small}
         <CenterPattern {suit} {rank} />
       {/if}

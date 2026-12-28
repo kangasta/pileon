@@ -9,8 +9,8 @@
   createCardAppearance(defaultAppearanceFn);
 
   let source = new DeckUtils();
-  let numCards = source.cardsRemaining;
-  let card: Card | null | undefined = null;
+  let numCards = $state(source.cardsRemaining);
+  let card = $state.raw<Card | null | undefined>(null);
 
   function onClick() {
     if (card !== undefined) {

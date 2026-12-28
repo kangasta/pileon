@@ -28,9 +28,11 @@
   import DeadEndModal from "./DeadEndModal.svelte";
   import PileonHelp from "./PileonHelp.svelte";
 
-  let mainWidth: number;
-  let mainHeight: number;
-  let defaultSize: ICardSize = "bridge";
+  let mainWidth = $state(0);
+  let mainHeight = $state(0);
+  const defaultSize: ICardSize = $derived(
+    mainWidth < 800 || mainHeight < 400 ? "small" : "bridge",
+  );
 
   const getAppearanceFn =
     (fallbackSize: ICardSize) =>
@@ -39,22 +41,34 @@
       fourColor: colors === "four-color",
     });
 
-  const appearance = createCardAppearance(getAppearanceFn(defaultSize));
+  const appearance = createCardAppearance(getAppearanceFn("small"));
+  $effect.pre(() => {
+    appearance.setAppearanceFn(getAppearanceFn(defaultSize));
+  });
 
-  $: defaultSize = mainWidth < 800 || mainHeight < 400 ? "small" : "bridge";
-  $: appearance.setAppearanceFn(getAppearanceFn(defaultSize));
+  let pilesHistory = $state.raw([deal()]);
+  let events = $state.raw([newEvent("start")]);
+  let selected = $state.raw<[number | undefined, Card[]]>([undefined, []]);
 
-  let pilesHistory = [deal()];
-  let events = [newEvent("start")];
+  const piles = $derived(pilesHistory[pilesHistory.length - 1]);
+  const donePiles = $derived(getDonePiles(piles));
+  const [selectedPile, selectedCards] = $derived(selected);
 
-  let helpOpen = false;
+  let helpOpen = $state(false);
   const help = (e: KeyboardEvent | MouseEvent) => {
     e.stopPropagation();
 
     helpOpen = true;
   };
 
-  const shuffle = (e: CustomEvent | KeyboardEvent | MouseEvent) => {
+  const addEvent = (type: "move" | "undo") => {
+    events = [...events, newEvent(type)];
+    if (isCompleted(piles)) {
+      events = [...events, newEvent("stop")];
+    }
+  };
+
+  const shuffle = (e: KeyboardEvent | MouseEvent) => {
     e.stopPropagation();
 
     selected = [undefined, []];
@@ -62,43 +76,30 @@
     events = [newEvent("start")];
   };
 
-  const undo = (e: CustomEvent | KeyboardEvent | MouseEvent) => {
+  const undo = (e: KeyboardEvent | MouseEvent) => {
     e.stopPropagation();
 
     if (pilesHistory.length > 1) {
       selected = [undefined, []];
       pilesHistory = pilesHistory.slice(0, pilesHistory.length - 1);
-      events = [...events, newEvent("undo")];
+      addEvent("undo");
     }
   };
-
-  $: piles = pilesHistory[pilesHistory.length - 1];
-  $: donePiles = getDonePiles(piles);
-  // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-  $: isCompleted(piles) && events.push(newEvent("stop"));
-
-  let selected: [number | undefined, Card[]] = [undefined, []];
 
   const moveCards = (source: number, target: number, cards: Card[]) => {
     try {
       selected = [undefined, []];
-      const nextPiles = drop(
-        pilesHistory[pilesHistory.length - 1],
-        source,
-        target,
-        cards,
-      );
+      const nextPiles = drop(piles, source, target, cards);
 
       pilesHistory = [...pilesHistory, nextPiles];
-      events = [...events, newEvent("move")];
+      addEvent("move");
     } catch (_) {
       // Ignore error for now. The error message could be displayed to the user as well.
     }
   };
 
-  const onSelect = (e: CustomEvent<{ index: number }>) => {
+  const handleSelect = (target: number) => () => {
     const [source, cards] = selected;
-    const target = e.detail.index;
 
     if (donePiles.includes(target)) {
       return;
@@ -114,9 +115,6 @@
       selected = [undefined, []];
     }
   };
-
-  $: selectedPile = selected[0];
-  $: selectedCards = selected[1];
 
   const handleDrop = (index: number) => (e: DragEvent) => {
     e.preventDefault();
@@ -135,17 +133,18 @@
 
     try {
       selected = [undefined, []];
-      const nextPiles = autoMove(pilesHistory[pilesHistory.length - 1], index);
+      const nextPiles = autoMove(piles, index);
 
       pilesHistory = [...pilesHistory, nextPiles];
-      events = [...events, newEvent("move")];
+      addEvent("move");
     } catch (_) {
       // Ignore error for now. The error message could be displayed to the user as well.
     }
   };
 
-  $: size = $appearance.size;
-  $: d = calculateDimensions(size, mainWidth, mainHeight);
+  const size = $derived($appearance.size);
+  const d = $derived(calculateDimensions(size, mainWidth, mainHeight));
+  const [tableWidth5x3] = $derived(calculateTableEmSize(size, 5, 3));
 
   onMount(() => {
     actions.update((prev: IActions) => ({ ...prev, help, shuffle, undo }));
@@ -159,7 +158,6 @@
       undo: undefined,
     }));
   });
-  $: [tableWidth5x3, _] = calculateTableEmSize(size, 5, 3);
 </script>
 
 <main
@@ -178,9 +176,9 @@
         labelOptions={{ title: `Stack ${index + 1}`, closed: "rank" }}
         {index}
         {isDraggableFn}
-        on:drop={handleDrop(index)}
-        on:dblclick={handleDoubleClick(index)}
-        on:select={onSelect}
+        onDrop={handleDrop(index)}
+        onDoubleClick={handleDoubleClick(index)}
+        onSelect={handleSelect(index)}
       />
     </div>
   {/each}
@@ -190,12 +188,12 @@
 </main>
 {#if helpOpen}
   <PileonHelp
-    on:close={() => {
+    onClose={() => {
       helpOpen = false;
     }}
   />
 {/if}
-<CompletedModal {events} {piles} on:shuffle={shuffle} />
+<CompletedModal {events} {piles} {shuffle} />
 <DeadEndModal {piles} {shuffle} {undo} />
 
 <style lang="sass">

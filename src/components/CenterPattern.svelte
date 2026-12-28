@@ -1,8 +1,12 @@
 <script lang="ts">
   import Suit from "./Suit.svelte";
 
-  export let suit: string;
-  export let rank: string;
+  interface IProps {
+    suit: string;
+    rank: string;
+  }
+
+  let { suit, rank }: IProps = $props();
 
   const patterns: { [k: string]: string[] } = {
     A: ["U"],

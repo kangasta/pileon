@@ -1,11 +1,18 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
+
   import Icon from "./Menu/Icon.svelte";
   import Modal from "./Modal.svelte";
 
-  export let title: string;
-  export let position: "left" | "center" = "center";
+  interface IProps {
+    title: string;
+    position?: "left" | "center";
+    children: Snippet;
+  }
 
-  let open = true;
+  let { title, position = "center", children }: IProps = $props();
+
+  let open = $state(true);
 
   const onClose = () => {
     open = false;
@@ -17,11 +24,11 @@
 </script>
 
 {#if open}
-  <Modal {title} {position} closeIcon="Minimize" on:close={onClose}>
-    <slot />
+  <Modal {title} {position} closeIcon="Minimize" {onClose}>
+    {@render children()}
   </Modal>
 {/if}
-<button class="minimized-modal {open ? '' : 'open'}" on:click={onOpen}>
+<button class="minimized-modal {open ? '' : 'open'}" onclick={onOpen}>
   <Icon icon="OpenModal" />
   <span class="title">{title}</span>
 </button>

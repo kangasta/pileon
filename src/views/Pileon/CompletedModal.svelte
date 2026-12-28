@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
-
   import IconButton from "../../components/Menu/IconButton.svelte";
   import MinimizeableModal from "../../components/MinimizeableModal.svelte";
   import { isCompleted, type Piles } from "../../utils/pileon";
@@ -8,23 +6,22 @@
 
   import StatisticsTable from "./StatisticsTable.svelte";
 
-  export let events: IEvent[];
-  export let piles: Piles;
+  interface IProps {
+    events: IEvent[];
+    piles: Piles;
+    shuffle: (e: KeyboardEvent | MouseEvent) => void;
+  }
 
-  $: completed = isCompleted(piles);
+  let { events, piles, shuffle }: IProps = $props();
 
-  const dispatch = createEventDispatcher();
+  const completed = $derived(isCompleted(piles));
 </script>
 
 {#if completed}
   <MinimizeableModal title="Completed">
     <StatisticsTable {events} />
     <div class="actions">
-      <IconButton
-        icon="Shuffle"
-        label="Shuffle"
-        onClick={() => dispatch("shuffle")}
-      />
+      <IconButton icon="Shuffle" label="Shuffle" onClick={shuffle} />
     </div>
   </MinimizeableModal>
 {/if}

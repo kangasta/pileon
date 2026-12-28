@@ -1,26 +1,35 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
+
   import { settings, type ISettings } from "../../stores";
 
-  export let target: keyof ISettings;
-  export let value: string;
+  interface IProps {
+    target: keyof ISettings;
+    value: string;
+    /** Content of the button. Defaults to the value. */
+    children?: Snippet;
+  }
+
+  let { target, value, children }: IProps = $props();
 
   const { update } = settings;
 
-  const noop = () => undefined;
+  const pressed = $derived($settings[target] === value);
 
-  $: onClick = pressed
-    ? noop
-    : () => update((prev) => ({ ...prev, [target]: value }));
-  $: pressed = $settings[target] === value;
+  const onClick = () => {
+    if (!pressed) {
+      update((prev) => ({ ...prev, [target]: value }));
+    }
+  };
 </script>
 
 <button
   aria-pressed={pressed ? "true" : "false"}
-  class:pressed
+  class={{ pressed }}
   disabled={pressed}
-  on:click={onClick}
+  onclick={onClick}
 >
-  <slot>{value}</slot>
+  {#if children}{@render children()}{:else}{value}{/if}
 </button>
 
 <style lang="sass">
