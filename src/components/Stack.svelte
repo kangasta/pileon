@@ -131,8 +131,8 @@
       </div>
     {/if}
   </div>
-  {#if shortcut && showShortcut}
-    <kbd aria-hidden="true">{shortcut}</kbd>
+  {#if shortcut}
+    <kbd aria-hidden="true" class={{ visible: showShortcut }}>{shortcut}</kbd>
   {/if}
 </div>
 
@@ -153,15 +153,21 @@
     top: 100%
     left: 50%
     transform: translateX(-50%)
+    margin-top: 0.2em
     padding: 0 0.25em
 
-    // Fit the text into the gap between the stacks
+    // Fit the text into the gap between the stacks, close to the stack above
     font-family: inherit
-    font-size: 0.75em
+    font-size: 0.6em
     font-weight: 600
-    line-height: calc(4 / 3)
+    line-height: 1
 
+    opacity: 0
     pointer-events: none
+    transition: opacity 125ms
+
+    &.visible
+      opacity: 1
 
   // Display the text on top of the outline
   .stack:focus-visible > kbd

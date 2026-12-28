@@ -172,7 +172,8 @@ it("allows moving cards and undoing the move with keyboard", async () => {
 
 it("moves focus to a stack with keyboard shortcuts", async () => {
   render(App);
-  expect(screen.queryByText("Q", { selector: "kbd" })).not.toBeInTheDocument();
+  const indicator = screen.getByText("Q", { selector: "kbd" });
+  expect(indicator).not.toHaveClass("visible");
 
   await userEvent.keyboard("w");
   expect(getStack(2)).toHaveFocus();
@@ -180,9 +181,8 @@ it("moves focus to a stack with keyboard shortcuts", async () => {
     "aria-keyshortcuts",
     "W Shift+Enter Shift+Space",
   );
-  expect(
-    within(getStack(1)).getByText("Q", { selector: "kbd" }),
-  ).toBeInTheDocument();
+  expect(getStack(1)).toContainElement(indicator);
+  expect(indicator).toHaveClass("visible");
 
   await userEvent.keyboard("{Enter}q{Enter}");
   expect(getStack(1)).toHaveAccessibleName("Stack 1: closed, aces.");
@@ -191,15 +191,14 @@ it("moves focus to a stack with keyboard shortcuts", async () => {
 it("displays keyboard shortcuts only when navigating with keyboard", async () => {
   render(App);
 
+  const indicator = screen.getByText("B", { selector: "kbd" });
+  expect(getStack(15)).toContainElement(indicator);
+
   await userEvent.tab();
-  expect(
-    within(getStack(15)).getByText("B", { selector: "kbd" }),
-  ).toBeInTheDocument();
+  expect(indicator).toHaveClass("visible");
 
   await userEvent.click(getStack(2));
-  expect(
-    within(getStack(15)).queryByText("B", { selector: "kbd" }),
-  ).not.toBeInTheDocument();
+  expect(indicator).not.toHaveClass("visible");
 });
 
 it("ignores keyboard shortcuts with modifiers and open dialogs", async () => {
