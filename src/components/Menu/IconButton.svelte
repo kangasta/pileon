@@ -4,23 +4,22 @@
   import Icon from "./Icon.svelte";
   import type { IIconName } from "./icons";
 
-  export let icon: IIconName;
-  export let label: string;
-  export let onClick: (e: MouseEvent) => void;
+  interface IProps {
+    icon: IIconName;
+    label: string;
+    onClick: (e: MouseEvent) => void;
+  }
+
+  let { icon, label, onClick }: IProps = $props();
 
   const labelId = `${randomString()}-label`;
 </script>
 
 <!-- The <div> element has a child <button> element that handles keyboard interaction -->
-<!-- svelte-ignore a11y-no-static-element-interactions a11y-click-events-have-key-events -->
-<div on:click={onClick} class="icon-button clickable">
+<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+<div onclick={onClick} class="icon-button clickable">
   <div class="content">
-    <button
-      aria-labelledby={labelId}
-      class="clickable"
-      class:open
-      on:click={onClick}
-    >
+    <button aria-labelledby={labelId} class="clickable" onclick={onClick}>
       <div class="icon">
         <Icon {icon} />
       </div>

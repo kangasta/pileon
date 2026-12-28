@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
   import type { Card as ICard } from "two-to-seven-triple-draw";
 
   import { getCardAppearance } from "../utils/card";
@@ -11,26 +10,48 @@
   } from "../utils/stack";
 
   import Card from "./Card.svelte";
+  // The component renders the nested cards recursively.
+  // eslint-disable-next-line import-x/no-self-import
+  import Stack from "./Stack.svelte";
+
+  interface IProps {
+    cards?: ICard[];
+    capacity?: number;
+    closed?: boolean;
+    index?: number;
+    isDraggableFn?: (cards: ICard[]) => boolean;
+    selectedCardsN?: number;
+    labelOptions?: { title: string; closed?: false | "rank" };
+    /** Internal prop used to detect if component is the top-level component. */
+    nested?: boolean;
+    onDoubleClick?: (e: MouseEvent) => void;
+    onDrop?: (e: DragEvent) => void;
+    onSelect?: () => void;
+  }
+
+  let {
+    cards = [],
+    capacity = 4,
+    closed = false,
+    index = 0,
+    isDraggableFn = () => false,
+    selectedCardsN = 0,
+    labelOptions = { title: "Stack" },
+    nested = false,
+    onDoubleClick,
+    onDrop,
+    onSelect,
+  }: IProps = $props();
 
   const cardAppearance = getCardAppearance();
-  $: size = $cardAppearance.size;
+  const size = $derived($cardAppearance.size);
 
-  export let cards: ICard[] = [];
-  export let capacity = 4;
-  export let closed = false;
-  export let index = 0;
-  export let isDraggableFn: (cards: ICard[]) => boolean = () => false;
-  export let selectedCardsN = 0;
-  export let labelOptions: { title: string; closed?: false | "rank" } = {
-    title: "Stack",
-  };
-  /** Internal prop used to detect if component is the top-level component. */
-  export let nested = false;
-
-  $: style = `width: ${stackWidthEm(capacity, size)}em`;
-  $: draggable = !closed && isDraggableFn(cards);
-  $: selected = selectedCardsN > 0 && selectedCardsN === cards.length;
-  $: hidden = closed && cards.length === 1;
+  const style = $derived(`width: ${stackWidthEm(capacity, size)}em`);
+  const draggable = $derived(!closed && isDraggableFn(cards));
+  const selected = $derived(
+    selectedCardsN > 0 && selectedCardsN === cards.length,
+  );
+  const hidden = $derived(closed && cards.length === 1);
 
   const onDragStart = (e: DragEvent) => {
     e.stopPropagation();
@@ -41,36 +62,30 @@
     e.preventDefault();
   };
 
-  const dispatch = createEventDispatcher();
-
-  const onSelect = () => {
-    if (!nested) {
-      dispatch("select", { index });
-    }
-  };
-  $: label = nested
-    ? undefined
-    : stackLabel(
-        labelOptions.title,
-        cards,
-        selectedCardsN,
-        closed,
-        labelOptions.closed,
-      );
+  const label = $derived(
+    nested
+      ? undefined
+      : stackLabel(
+          labelOptions.title,
+          cards,
+          selectedCardsN,
+          closed,
+          labelOptions.closed,
+        ),
+  );
 </script>
 
 <div
   aria-label={label}
-  class="stack"
-  class:selected
+  class={["stack", { selected }]}
   {style}
   {draggable}
-  on:dblclick
-  on:dragstart={onDragStart}
-  on:dragover={onDragOver}
-  on:drop
-  on:click={onSelect}
-  on:keydown={onSpecificKey(["Enter", "Space"], onSelect, {
+  ondblclick={onDoubleClick}
+  ondragstart={onDragStart}
+  ondragover={onDragOver}
+  ondrop={onDrop}
+  onclick={onSelect}
+  onkeydown={onSpecificKey(["Enter", "Space"], onSelect, {
     preventDefault: true,
   })}
   role="button"
@@ -84,7 +99,7 @@
     {/if}
     {#if cards.length > 1}
       <div class="nested">
-        <svelte:self
+        <Stack
           cards={cards.slice(1)}
           capacity={capacity - 1}
           nested={true}

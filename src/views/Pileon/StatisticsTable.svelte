@@ -6,10 +6,14 @@
     type IEvent,
   } from "../../utils/statistics";
 
-  export let events: IEvent[];
+  interface IProps {
+    events: IEvent[];
+  }
 
-  $: count = countEvents(events);
-  $: [_, elapsed] = countElapsed(events);
+  let { events }: IProps = $props();
+
+  const count = $derived(countEvents(events));
+  const [_, elapsed] = $derived(countElapsed(events));
 </script>
 
 <p>

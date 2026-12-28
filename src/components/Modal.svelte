@@ -1,24 +1,36 @@
 <script lang="ts">
   import * as focusTrap from "focus-trap";
-  import { createEventDispatcher, onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
 
   import { randomString } from "../utils/components";
 
   import IconButton from "./Menu/IconButton.svelte";
   import type { IIconName } from "./Menu/icons";
 
-  export let title: string;
-  export let position: "left" | "center" = "center";
-  export let closeIcon: IIconName = "Close";
+  interface IProps {
+    title: string;
+    position?: "left" | "center";
+    closeIcon?: IIconName;
+    onClose: () => void;
+    children: Snippet;
+  }
+
+  let {
+    title,
+    position = "center",
+    closeIcon = "Close",
+    onClose,
+    children,
+  }: IProps = $props();
 
   const id = `modal-${randomString()}`;
   const titleId = `${id}-title`;
 
-  let open = false;
+  let open = $state(false);
   onMount(() => {
     const trap = focusTrap.createFocusTrap(`#${id}`, {
       clickOutsideDeactivates: true,
-      onDeactivate: () => onClose(),
+      onDeactivate: () => handleClose(),
     });
     trap.activate();
     const bodyOverflow = document.body.style.overflow;
@@ -34,35 +46,35 @@
     };
   });
 
-  const dispatch = createEventDispatcher();
-  const onClose = () => {
+  const handleClose = () => {
     open = false;
-    setTimeout(() => dispatch("close"), 125);
+    setTimeout(() => onClose(), 125);
   };
 
-  let windowControlsOnLeft =
+  const windowControlsOnLeft =
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (navigator as any).windowControlsOverlay?.visible &&
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (navigator as any).windowControlsOverlay?.getTitlebarAreaRect().left > 0;
 </script>
 
-<div class="backdrop" class:open></div>
+<div class={["backdrop", { open }]}></div>
 <div
-  class="modal {position} {windowControlsOnLeft
-    ? 'window-controls-on-left'
-    : ''}"
-  class:open
+  class={[
+    "modal",
+    position,
+    { open, "window-controls-on-left": windowControlsOnLeft },
+  ]}
   role="dialog"
   aria-labelledby={titleId}
   {id}
 >
   <div class="header">
     <h2 id={titleId}>{title}</h2>
-    <IconButton icon={closeIcon} label="Close" onClick={onClose} />
+    <IconButton icon={closeIcon} label="Close" onClick={handleClose} />
   </div>
   <div class="content">
-    <slot />
+    {@render children()}
   </div>
 </div>
 

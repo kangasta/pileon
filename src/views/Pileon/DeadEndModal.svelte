@@ -6,8 +6,8 @@
 
   interface IProps {
     piles: Piles;
-    shuffle: (e: CustomEvent | KeyboardEvent | MouseEvent) => void;
-    undo: (e: CustomEvent | KeyboardEvent | MouseEvent) => void;
+    shuffle: (e: KeyboardEvent | MouseEvent) => void;
+    undo: (e: KeyboardEvent | MouseEvent) => void;
   }
 
   let { piles, shuffle, undo }: IProps = $props();

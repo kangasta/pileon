@@ -1,5 +1,15 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+
+  interface IProps {
+    children: Snippet;
+  }
+
+  let { children }: IProps = $props();
+</script>
+
 <span class="screen-reader-only">
-  <slot />
+  {@render children()}
 </span>
 
 <style lang="sass">

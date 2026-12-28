@@ -7,16 +7,19 @@
   import IconButton from "./IconButton.svelte";
   import SettingToggle from "./SettingToggle.svelte";
 
-  let open = false;
+  let open = $state(false);
 
-  const handleClick =
-    (action: "open" | "close") => (e: MouseEvent | CustomEvent) => {
-      open = action === "open";
-      e.stopPropagation();
-    };
+  const handleOpen = (e: MouseEvent) => {
+    open = true;
+    e.stopPropagation();
+  };
+
+  const handleClose = () => {
+    open = false;
+  };
 
   let menuEl: Element;
-  let belowTitlebar = "";
+  let belowTitlebar = $state("");
   const handleResize = () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if (!(navigator as any).windowControlsOverlay?.visible) {
@@ -40,11 +43,11 @@
   onMount(handleResize);
 </script>
 
-<svelte:window on:resize={handleResize} />
+<svelte:window onresize={handleResize} />
 <div class="titlebar">
   <div class="window-controls"></div>
   <div bind:this={menuEl} class="menu {belowTitlebar}">
-    <IconButton icon="Menu" label="Menu" onClick={handleClick("open")} />
+    <IconButton icon="Menu" label="Menu" onClick={handleOpen} />
     {#if $actions.help !== undefined}
       <IconButton icon="Help" label="Help" onClick={$actions.help} />
     {/if}
@@ -59,7 +62,7 @@
 </div>
 
 {#if open}
-  <Modal on:close={handleClick("close")} position="left" title="Menu">
+  <Modal onClose={handleClose} position="left" title="Menu">
     <div class="drawer">
       <ul>
         <li>

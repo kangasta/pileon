@@ -1,6 +1,10 @@
 <script lang="ts">
-  export let suit: string | null = null;
-  export let flip = false;
+  interface IProps {
+    suit?: string | null;
+    flip?: boolean;
+  }
+
+  let { suit = null, flip = false }: IProps = $props();
 
   const getPath = (suit: string | null) => {
     switch (suit) {
@@ -17,11 +21,11 @@
     }
   };
 
-  $: path = getPath(suit);
+  const path = $derived(getPath(suit));
 </script>
 
 {#if path}
-  <svg class:flip viewBox="0 0 16 20">
+  <svg class={{ flip }} viewBox="0 0 16 20">
     <path d={path} fill="CurrentColor" />
   </svg>
 {/if}
