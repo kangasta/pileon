@@ -153,7 +153,8 @@
     top: 100%
     left: 50%
     transform: translateX(-50%)
-    margin-top: 0.2em
+    // Fixed distance to always cover the focus outline, which is 4-8px from the stack
+    margin-top: 3px
     padding: 0 0.25em
 
     // Fit the text into the gap between the stacks, close to the stack above
