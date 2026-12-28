@@ -20,7 +20,7 @@
 <div onclick={onClick} class="icon-button clickable">
   <div class="content">
     <button aria-labelledby={labelId} class="clickable" onclick={onClick}>
-      <div class="icon">
+      <div>
         <Icon {icon} />
       </div>
     </button>
@@ -38,17 +38,17 @@
     // Disable blue tap-highlight on mobile chrome
     -webkit-tap-highlight-color: transparent
 
-    &:hover .content
+    &:hover button
       transform: scale(1.1) translateY(-0.15rem)
 
-    &:active .icon
-      transform: translateY(0.15rem)
+    &:active button
+      transform: scale(1.1)
+      transition: none
 
   div.content
     display: inline-flex
     flex-direction: column
     align-items: center
-    transition: transform 125ms
 
   .clickable
     cursor: pointer
@@ -60,6 +60,7 @@
     color: inherit
     padding: 0
     margin: 0.75rem
+    transition: transform 125ms
 
     &:focus-visible
       outline: 3px solid black
