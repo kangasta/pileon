@@ -24,7 +24,8 @@
     labelOptions?: { title: string; closed?: false | "rank" };
     /** Internal prop used to detect if component is the top-level component. */
     nested?: boolean;
-    onDoubleClick?: (e: MouseEvent) => void;
+    /** Triggered with double-click or by pressing enter or space with shift. */
+    onAutoMove?: () => void;
     onDrop?: (e: DragEvent) => void;
     onSelect?: () => void;
   }
@@ -38,7 +39,7 @@
     selectedCardsN = 0,
     labelOptions = { title: "Stack" },
     nested = false,
-    onDoubleClick,
+    onAutoMove,
     onDrop,
     onSelect,
   }: IProps = $props();
@@ -62,6 +63,11 @@
     e.preventDefault();
   };
 
+  const onKeyDown = (e: KeyboardEvent) => {
+    const action = e.shiftKey ? onAutoMove : onSelect;
+    onSpecificKey(["Enter", "Space"], action, { preventDefault: true })(e);
+  };
+
   const label = $derived(
     nested
       ? undefined
@@ -76,18 +82,17 @@
 </script>
 
 <div
+  aria-keyshortcuts={onAutoMove && "Shift+Enter Shift+Space"}
   aria-label={label}
   class={["stack", { selected }]}
   {style}
   {draggable}
-  ondblclick={onDoubleClick}
+  ondblclick={onAutoMove}
   ondragstart={onDragStart}
   ondragover={onDragOver}
   ondrop={onDrop}
   onclick={onSelect}
-  onkeydown={onSpecificKey(["Enter", "Space"], onSelect, {
-    preventDefault: true,
-  })}
+  onkeydown={onKeyDown}
   role="button"
   tabindex={nested ? undefined : 0}
 >
