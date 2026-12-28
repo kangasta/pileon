@@ -115,6 +115,20 @@ it("moves cards automatically on double-click", async () => {
   expect(getStack(2)).toHaveAccessibleName("Stack 2: empty.");
 });
 
+it.each([
+  ["Shift+Enter", "{Shift>}{Enter}{/Shift}"],
+  ["Shift+Space", "{Shift>} {/Shift}"],
+])("moves cards automatically on %s", async (_, keys) => {
+  render(App);
+
+  getStack(2).focus();
+  await userEvent.keyboard(keys);
+
+  expect(getStack(1)).toHaveAccessibleName("Stack 1: closed, aces.");
+  expect(getStack(2)).toHaveAccessibleName("Stack 2: empty.");
+  expect(getStack(2)).toHaveFocus();
+});
+
 it("moves cards with drag-and-drop", async () => {
   render(App);
 

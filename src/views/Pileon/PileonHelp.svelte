@@ -44,4 +44,11 @@
     source pile automatically moves cards from the pile to an available target
     pile.
   </p>
+  <h3>Keyboard controls</h3>
+  <p>
+    To play with a keyboard, move between the piles with <kbd>Tab</kbd> and
+    select a pile with <kbd>Enter</kbd> or <kbd>Space</kbd>. Press
+    <kbd>Shift</kbd> + <kbd>Enter</kbd> or <kbd>Shift</kbd> + <kbd>Space</kbd>
+    to automatically move cards from the pile to an available target pile.
+  </p>
 </Modal>

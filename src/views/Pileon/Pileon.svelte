@@ -128,9 +128,7 @@
     moveCards(sourceStack, index, cards);
   };
 
-  const handleDoubleClick = (index: number) => (e: MouseEvent) => {
-    e.preventDefault();
-
+  const handleAutoMove = (index: number) => () => {
     try {
       selected = [undefined, []];
       const nextPiles = autoMove(piles, index);
@@ -177,7 +175,7 @@
         {index}
         {isDraggableFn}
         onDrop={handleDrop(index)}
-        onDoubleClick={handleDoubleClick(index)}
+        onAutoMove={handleAutoMove(index)}
         onSelect={handleSelect(index)}
       />
     </div>
