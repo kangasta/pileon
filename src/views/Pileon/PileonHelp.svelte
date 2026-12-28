@@ -54,6 +54,7 @@
   <p>
     Unless the window is tall and narrow, you can also move directly to a pile
     by pressing the key displayed below it. The keys are displayed when you use
-    the keyboard to move between the piles.
+    the keyboard to move between the piles. These shortcuts can be disabled in
+    the menu.
   </p>
 </Modal>

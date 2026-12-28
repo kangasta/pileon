@@ -101,6 +101,15 @@
               />
             </td>
           </tr>
+          <tr>
+            <th>Shortcuts:</th>
+            <td>
+              <SettingToggle target="shortcuts" value="on" /> / <SettingToggle
+                target="shortcuts"
+                value="off"
+              />
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>

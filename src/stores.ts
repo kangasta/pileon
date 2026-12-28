@@ -6,19 +6,25 @@ export interface ISettings {
   game: "deck" | "pileon";
   colors: "default" | "standard" | "four-color";
   size: "default" | "bridge" | "poker" | "small";
+  shortcuts: "on" | "off";
 }
 
 const defaultSettings: ISettings = {
   game: "pileon",
   colors: "default",
   size: "default",
+  shortcuts: "on",
 };
 
 const userSettings = JSON.parse(
   localStorage.getItem(settingsKey) ?? "null",
-) as ISettings | null;
+) as Partial<ISettings> | null;
 
-export const settings = writable(userSettings ?? defaultSettings);
+// The stored settings might not include all settings, if those were stored by an earlier version.
+export const settings = writable<ISettings>({
+  ...defaultSettings,
+  ...userSettings,
+});
 
 settings.subscribe((value) =>
   localStorage.setItem(settingsKey, JSON.stringify(value)),

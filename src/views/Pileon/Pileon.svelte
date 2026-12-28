@@ -3,7 +3,12 @@
   import type { Card } from "two-to-seven-triple-draw";
 
   import Stack from "../../components/Stack.svelte";
-  import { actions, type IActions, type ISettings } from "../../stores";
+  import {
+    actions,
+    settings,
+    type IActions,
+    type ISettings,
+  } from "../../stores";
   import {
     createCardAppearance,
     type ICardAppearance,
@@ -151,7 +156,9 @@
   const [tableWidth5x3] = $derived(calculateTableEmSize(size, 5, 3));
 
   const stacks: Stack[] = $state([]);
-  const shortcuts = $derived(getStackShortcuts(d.columns, d.rows));
+  const shortcuts = $derived(
+    $settings.shortcuts === "on" ? getStackShortcuts(d.columns, d.rows) : [],
+  );
   let keyboardLayout = $state.raw<KeyboardLayout>();
   let showShortcuts = $state(false);
 
