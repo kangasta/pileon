@@ -109,13 +109,15 @@
 
     box-sizing: border-box
 
+    max-width: calc(100% - 1rem)
+    border-radius: 0.5em
+
     &.center
       top: 50%
       left: 50%
 
       max-height: 90%
       width: 500px
-      max-width: 100%
 
       padding: 0 1em 2em
 
@@ -129,22 +131,19 @@
         opacity: 1
         transform: translate(-50%, -50%) scale(1)
 
-      @media (min-width: 501px)
-        border-radius: 0.25em
-
     &.left
-      top: -2vh
-      left: 0
-
-      height: 104vh
-      max-width: 95%
+      // Leave a gap between the menu and the window edges, with more space on
+      // top and bottom to account for rounded screen corners
+      top: 1rem
+      bottom: 1rem
+      left: 0.5rem
 
       .content
         flex: 1
 
-      padding: 2vh 1em
+      padding: 0 1em
 
-      box-shadow: 0.5rem 0 1rem rgba(0, 0, 0, 0.75)
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.75)
 
       opacity: 0
       transform: translateX(-50%)
@@ -156,10 +155,7 @@
 
       &.window-controls-on-left
         @media (display-mode: window-controls-overlay)
-          border-radius: 0 0.25em 0 0
-          height: calc(102vh - env(titlebar-area-height) - 1rem)
-          padding: 0 1em 2vh
-          top: calc(env(titlebar-area-height) + 1rem)
+          top: calc(env(titlebar-area-height) + 0.5rem)
 
     .header
       display: flex
@@ -167,6 +163,11 @@
 
     .content
       overflow: auto
+
+      // Extend to the right side padding to avoid scrollbar overlapping the text.
+      // Leave a small gap to the edge to center the scrollbar in the padding.
+      margin-right: -0.85em
+      padding-right: 0.85em
 
     h2
       flex: 1
