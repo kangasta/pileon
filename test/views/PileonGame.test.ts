@@ -11,6 +11,7 @@ import * as focusTrap from "focus-trap";
 import { Cards } from "two-to-seven-triple-draw";
 
 import App from "../../src/App.svelte";
+import { settings } from "../../src/stores";
 import * as pileon from "../../src/utils/pileon";
 import { createFocusTrapMock } from "../utils";
 
@@ -38,6 +39,7 @@ const getStatistic = (dialog: HTMLElement, label: string) =>
   within(dialog).getByText(label).closest("tr")?.querySelector("td");
 
 beforeEach(() => {
+  settings.update((prev) => ({ ...prev, shortcuts: "on" }));
   vi.mocked(pileon.deal).mockReturnValueOnce(almostCompletedPiles());
 });
 
@@ -166,4 +168,74 @@ it("allows moving cards and undoing the move with keyboard", async () => {
   await userEvent.keyboard("{Control>}z{/Control}");
   expect(getStack(2)).toHaveAccessibleName(/ace of clubs/);
   expect(getStack(15)).toHaveAccessibleName("Stack 15: empty.");
+});
+
+it("moves focus to a stack with keyboard shortcuts", async () => {
+  render(App);
+  const indicator = screen.getByText("Q", { selector: "kbd" });
+  expect(indicator).not.toHaveClass("visible");
+
+  await userEvent.keyboard("w");
+  expect(getStack(2)).toHaveFocus();
+  expect(getStack(2)).toHaveAttribute(
+    "aria-keyshortcuts",
+    "W Shift+Enter Shift+Space",
+  );
+  expect(getStack(1)).toContainElement(indicator);
+  expect(indicator).toHaveClass("visible");
+
+  await userEvent.keyboard("{Enter}q{Enter}");
+  expect(getStack(1)).toHaveAccessibleName("Stack 1: closed, aces.");
+});
+
+it("displays keyboard shortcuts only when navigating with keyboard", async () => {
+  render(App);
+
+  const indicator = screen.getByText("B", { selector: "kbd" });
+  expect(getStack(15)).toContainElement(indicator);
+
+  await userEvent.tab();
+  expect(indicator).toHaveClass("visible");
+
+  await userEvent.click(getStack(2));
+  expect(indicator).not.toHaveClass("visible");
+});
+
+it("ignores keyboard shortcuts with modifiers and open dialogs", async () => {
+  render(App);
+
+  await userEvent.keyboard(
+    "w{Control>}q{/Control}{Meta>}q{/Meta}{Alt>}q{/Alt}",
+  );
+  expect(getStack(2)).toHaveFocus();
+
+  await userEvent.click(screen.getByRole("button", { name: "Help" }));
+  await screen.findByRole("dialog");
+  await userEvent.keyboard("q");
+  expect(getStack(1)).not.toHaveFocus();
+});
+
+it("allows disabling keyboard shortcuts from the menu", async () => {
+  render(App);
+
+  await userEvent.keyboard("w");
+  expect(getStack(2)).toHaveFocus();
+
+  await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+  const menu = await screen.findByRole("dialog", { name: "Menu" });
+  await userEvent.click(within(menu).getByRole("button", { name: "off" }));
+  await userEvent.click(within(menu).getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(menu).not.toBeInTheDocument());
+
+  getStack(2).focus();
+  await userEvent.keyboard("q");
+  expect(getStack(2)).toHaveFocus();
+  expect(getStack(2)).toHaveAttribute(
+    "aria-keyshortcuts",
+    "Shift+Enter Shift+Space",
+  );
+
+  await userEvent.tab();
+  expect(getStack(3)).toHaveFocus();
+  expect(screen.queryByText("Q", { selector: "kbd" })).not.toBeInTheDocument();
 });

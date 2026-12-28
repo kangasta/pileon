@@ -31,6 +31,7 @@ beforeEach(() => {
     game: "pileon",
     colors: "default",
     size: "default",
+    shortcuts: "on",
   });
 });
 

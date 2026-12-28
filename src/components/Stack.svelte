@@ -28,6 +28,9 @@
     onAutoMove?: () => void;
     onDrop?: (e: DragEvent) => void;
     onSelect?: () => void;
+    /** Label of the key that moves focus to the stack. */
+    shortcut?: string;
+    showShortcut?: boolean;
   }
 
   let {
@@ -42,6 +45,8 @@
     onAutoMove,
     onDrop,
     onSelect,
+    shortcut,
+    showShortcut = false,
   }: IProps = $props();
 
   const cardAppearance = getCardAppearance();
@@ -53,6 +58,15 @@
     selectedCardsN > 0 && selectedCardsN === cards.length,
   );
   const hidden = $derived(closed && cards.length === 1);
+
+  const keyShortcuts = $derived(
+    [shortcut, onAutoMove && "Shift+Enter Shift+Space"]
+      .filter(Boolean)
+      .join(" ") || undefined,
+  );
+
+  let stackEl: HTMLElement;
+  export const focus = () => stackEl.focus();
 
   const onDragStart = (e: DragEvent) => {
     e.stopPropagation();
@@ -82,7 +96,8 @@
 </script>
 
 <div
-  aria-keyshortcuts={onAutoMove && "Shift+Enter Shift+Space"}
+  bind:this={stackEl}
+  aria-keyshortcuts={keyShortcuts}
   aria-label={label}
   class={["stack", { selected }]}
   {style}
@@ -116,6 +131,9 @@
       </div>
     {/if}
   </div>
+  {#if shortcut}
+    <kbd aria-hidden="true" class={{ visible: showShortcut }}>{shortcut}</kbd>
+  {/if}
 </div>
 
 <style lang="sass">
@@ -129,6 +147,32 @@
       border-radius: 0.25em
       outline: 4px solid black
       outline-offset: 4px
+
+  kbd
+    position: absolute
+    top: 100%
+    left: 50%
+    transform: translateX(-50%)
+    margin-top: 0.2em
+    padding: 0 0.25em
+
+    // Fit the text into the gap between the stacks, close to the stack above
+    font-family: inherit
+    font-size: 0.6em
+    font-weight: 600
+    line-height: 1
+
+    opacity: 0
+    pointer-events: none
+    transition: opacity 125ms
+
+    &.visible
+      opacity: 1
+
+  // Display the text on top of the outline
+  .stack:focus-visible > kbd
+    background: var(--background)
+    z-index: 1
 
   .nested
     position: absolute
