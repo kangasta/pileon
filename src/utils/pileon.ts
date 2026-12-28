@@ -231,8 +231,8 @@ const getIsInfiniteLoop =
     const nextPossibleMovesIfLoop = possibleMoves
       // Remove duplicate revert move (e.g., "J♠ 7♥ 7♦", "K♥ 7♣ 7♠")
       .filter(([source]) => source !== target)
-      .map(
-        (i): PossibleMove => (i[0] === source ? [target, [source], cards] : i),
+      .map((i): PossibleMove =>
+        i[0] === source ? [target, [source], cards] : i,
       )
       .sort((a, b) => a[0] - b[0]);
 

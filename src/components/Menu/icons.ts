@@ -1,11 +1,5 @@
 export type IIconName =
-  | "Close"
-  | "Help"
-  | "Menu"
-  | "Minimize"
-  | "OpenModal"
-  | "Shuffle"
-  | "Undo";
+  "Close" | "Help" | "Menu" | "Minimize" | "OpenModal" | "Shuffle" | "Undo";
 export const icons: { [key in IIconName]: { path: string } } = {
   Close: {
     path: "M 3 3 L 13 13 M 3 13 L 13 3",
