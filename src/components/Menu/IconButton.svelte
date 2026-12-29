@@ -38,8 +38,10 @@
     // Disable blue tap-highlight on mobile chrome
     -webkit-tap-highlight-color: transparent
 
-    &:hover button
-      transform: scale(1.1) translateY(-0.15rem)
+    // Touch devices would keep the hover styles after a tap
+    @media (hover: hover) and (pointer: fine)
+      &:hover button
+        transform: scale(1.1) translateY(-0.15rem)
 
     &:active button
       transform: scale(1.1)
