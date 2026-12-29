@@ -95,13 +95,13 @@ it("clears selected cards on shuffle in pileon", async () => {
 it("has the name of the selected game as the main heading", async () => {
   render(App);
   const heading = screen.getByRole("heading", { level: 1 });
-  expect(heading).toHaveTextContent("Pileon solitaire");
+  expect(heading).toHaveTextContent(/^Pileon$/);
 
   await userEvent.click(await screen.findByLabelText("Menu"));
   await userEvent.click(
     await screen.findByRole("button", { name: "Deck of cards" }),
   );
-  expect(heading).toHaveTextContent("Deck of cards");
+  expect(heading).toHaveTextContent(/^Deck$/);
 });
 
 it("allows shuffling the deck", async () => {
