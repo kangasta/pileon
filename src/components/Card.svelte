@@ -56,12 +56,12 @@
       <div class="rank rank-{rank}">{rank}</div>
       <div class="suit"><Suit {suit} /></div>
     </div>
-    <div class={["center", { face }]}>
-      {#if !small}
-        <CenterPattern {suit} {rank} />
-      {/if}
-    </div>
   {/each}
+  <div class={["center", { face }]}>
+    {#if !small}
+      <CenterPattern {suit} {rank} />
+    {/if}
+  </div>
 </div>
 
 <style lang="sass">
@@ -130,7 +130,7 @@
     flex-direction: column
     padding: 0.2em 0.1em
     position: absolute
-    row-gap: 0.3em
+    row-gap: 0.1em
     visibility: visible
     width: 1em
 
@@ -150,21 +150,40 @@
     .suit
       font-size: 0.8em
 
+  // Use narrow ranks and small suits, similarly to real playing cards
+  .visible:not(.small) .label
+    padding: 0.2em 0
+
+    .rank
+      transform: scaleX(0.75)
+
+    .suit
+      font-size: 0.65em
+
+  // Poker size cards have more space for the labels than bridge size cards
+  .visible:not(.small, .bridge) .label
+    font-size: 1.1em
+
+    .suit
+      font-size: 0.7em
+
   .center
     border-radius: 0.25em
     height: 5.5em
     left: 50%
-    padding: 0.1em
     position: absolute
     top: 50%
     transform: translate(-50%,-50%)
-    width: 2em
+    // Keep the center area hidden when only the left edge (1.125em) of the card
+    // is visible in a stack
+    width: 2.7em
 
     .card.bridge &
-      width: 1.7em
+      width: 2.2em
 
     .card.small &
       height: 3.5em
+      padding: 0.1em
       width: 0.3em
 
     &.face

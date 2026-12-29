@@ -8,54 +8,55 @@
 
   let { suit, rank }: IProps = $props();
 
-  const patterns: { [k: string]: string[] } = {
-    A: ["U"],
-    2: ["U", "D"],
-    3: ["U", "U", "D"],
-    4: ["UU", "DD"],
-    5: ["UU", "U", "DD"],
-    6: ["UU", "UU", "DD"],
-    7: ["UU", "u", "UU", "DD"],
-    8: ["UU", "UU", "DD", "DD"],
-    9: ["UU", "u", "UU", "DD", "DD"],
-    10: ["UU", "u", "UU", "DD", "d", "DD"],
-  };
-  const getPattern = (rank: string): string[] => patterns[rank] ?? [];
+  // Positions of the suit icons as percentages from left and top
+  type Position = [x: number, y: number];
 
-  const grow = (line: string) => (line.toUpperCase() === line ? "grow" : "");
+  const column = (x: number, ...ys: number[]) =>
+    ys.map((y): Position => [x, y]);
+  const sides = (...ys: number[]) => [
+    ...column(0, ...ys),
+    ...column(100, ...ys),
+  ];
+  const middle = (...ys: number[]) => column(50, ...ys);
+
+  const third = 100 / 3;
+
+  const patterns: { [k: string]: Position[] } = {
+    A: middle(50),
+    2: middle(0, 100),
+    3: middle(0, 50, 100),
+    4: sides(0, 100),
+    5: [...sides(0, 100), ...middle(50)],
+    6: sides(0, 50, 100),
+    7: [...sides(0, 50, 100), ...middle(25)],
+    8: [...sides(0, 50, 100), ...middle(25, 75)],
+    9: [...sides(0, third, 2 * third, 100), ...middle(50)],
+    10: [
+      ...sides(0, third, 2 * third, 100),
+      ...middle(third / 2, 100 - third / 2),
+    ],
+  };
+  const pattern = $derived(patterns[rank] ?? []);
 </script>
 
-<div class="center-pattern">
-  {#each getPattern(rank) as line, i (i)}
-    <div class="row {grow(line)}">
-      {#each line.split("") as char, i (i)}
-        <span><Suit {suit} flip={char.toLowerCase() === "d"} /></span>
-      {/each}
-    </div>
+<div class={["center-pattern", { ace: rank === "A" }]}>
+  {#each pattern as [x, y] (`${x}-${y}`)}
+    <span style="left: {x}%; top: {y}%"><Suit {suit} flip={y > 50} /></span>
   {/each}
 </div>
 
 <style lang="sass">
+  // The suit icons are centered to their positions. Thus, leave space for half
+  // of an icon (0.8em x 1em) on each side.
   .center-pattern
-    box-sizing: border-box
+    inset: 0.5em 0.4em
+    position: absolute
+
+  span
     display: flex
-    flex-direction: column
-    font-size: 0.5em
-    height: 100%
-    padding: 0 0.25em
-    width: 100%
+    position: absolute
+    transform: translate(-50%, -50%)
 
-  .row
-    align-items: center
-    display: flex
-    justify-content: space-between
-
-    &.grow
-      flex-grow: 1
-
-    &:only-child
-      margin: auto 0
-
-    span:only-child
-        margin: 0 auto
+    .ace &
+      font-size: 1.75em
 </style>
