@@ -2,8 +2,20 @@ import { Card, CardStringType, Cards } from "two-to-seven-triple-draw";
 
 import { getCardDimensionsEm, type ICardSize } from "./card";
 
+/** Distance between the left edges of stacked cards. Leaves the labels visible, but hides the center area of the covered cards. */
+export const stackOffsetEm = (size: ICardSize): number => {
+  switch (size) {
+    case "bridge":
+      return 0.95;
+    case "poker":
+      return 1.05;
+    case "small":
+      return 1.125;
+  }
+};
+
 export const stackWidthEm = (capacity: number, size: ICardSize) =>
-  getCardDimensionsEm(size).width + (capacity - 1) * 1.125;
+  getCardDimensionsEm(size).width + (capacity - 1) * stackOffsetEm(size);
 
 const getCardsStr = (
   cards: Cards,

@@ -18,6 +18,7 @@
 
   const cardAppearance = getCardAppearance();
   const bridge = $derived($cardAppearance.size === "bridge");
+  const poker = $derived($cardAppearance.size === "poker");
   const small = $derived($cardAppearance.size === "small");
   const fourColor = $derived($cardAppearance.fourColor);
 
@@ -45,7 +46,7 @@
     "card",
     suit,
     stack && `stack-${stack}`,
-    { bridge, small, fourColor, empty, hidden, shadow, visible },
+    { bridge, poker, small, fourColor, empty, hidden, shadow, visible },
   ]}
 >
   {#if visible}
@@ -56,12 +57,12 @@
       <div class="rank rank-{rank}">{rank}</div>
       <div class="suit"><Suit {suit} /></div>
     </div>
-    <div class={["center", { face }]}>
-      {#if !small}
-        <CenterPattern {suit} {rank} />
-      {/if}
-    </div>
   {/each}
+  <div class={["center", { face }]}>
+    {#if !small}
+      <CenterPattern {suit} {rank} />
+    {/if}
+  </div>
 </div>
 
 <style lang="sass">
@@ -130,7 +131,7 @@
     flex-direction: column
     padding: 0.2em 0.1em
     position: absolute
-    row-gap: 0.3em
+    row-gap: 0.1em
     visibility: visible
     width: 1em
 
@@ -150,23 +151,49 @@
     .suit
       font-size: 0.8em
 
+  // Use narrow ranks and small suits, similarly to real playing cards
+  .visible.bridge .label, .visible.poker .label
+    padding: 0.2em 0
+
+    .rank
+      transform: scaleX(0.75)
+
+    .suit
+      font-size: 0.65em
+
+  // Poker size cards have more space for the labels than bridge size cards
+  .visible.poker .label
+    font-size: 1.1em
+
+    .suit
+      font-size: 0.7em
+
   .center
-    border-radius: 0.25em
-    height: 5.5em
+    box-sizing: border-box
+    height: 5em
     left: 50%
-    padding: 0.1em
     position: absolute
     top: 50%
     transform: translate(-50%,-50%)
-    width: 2em
+    // Center the labels between the card edge and the center area. When changing
+    // the widths, check that stackOffsetEm still hides the center area in stacks.
+    width: 2.8em
 
     .card.bridge &
-      width: 1.7em
+      width: 2.5em
 
     .card.small &
-      height: 3.5em
-      width: 0.3em
+      height: 3.7em
+      width: 0.6em
 
     &.face
       background: var(--background-highlight)
+
+    &.face, .visible.poker &
+      border: max(1px, 0.05em) solid currentColor
+
+    // Leave space between the border and the suits in poker size cards
+    .visible.poker &
+      --center-suit-size: 0.85em
+      padding: 0.25em
 </style>
