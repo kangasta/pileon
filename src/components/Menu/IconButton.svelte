@@ -33,7 +33,11 @@
     display: inline-flex
     flex-direction: column
     justify-content: center
-    height: 3.375rem
+    position: relative
+    box-sizing: border-box
+    height: 3.625rem
+    // Leave space for the hover animation above the icon
+    padding-top: 0.25rem
 
     // Disable blue tap-highlight on mobile chrome
     -webkit-tap-highlight-color: transparent
@@ -46,6 +50,20 @@
     &:active button
       transform: scale(1.1)
       transition: none
+
+    // Display the focus outline around both the icon and the label, with a
+    // small gap between the outline and possible borders around the button
+    &:has(button:focus-visible)
+      &::after
+        content: ""
+        position: absolute
+        inset: 2px
+        border: 2px solid black
+        border-radius: 0.25rem
+        pointer-events: none
+
+      button
+        outline: none
 
   div.content
     display: inline-flex
@@ -65,7 +83,7 @@
     transition: transform 125ms
 
     &:focus-visible
-      outline: 3px solid black
+      outline: 2px solid black
       border-radius: 0.5em
 
     :global(svg)

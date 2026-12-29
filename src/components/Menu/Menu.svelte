@@ -7,6 +7,20 @@
 
   const title = $derived($settings.game === "deck" ? "Deck" : "Pileon");
 
+  const options = [
+    {
+      target: "colors",
+      label: "Colors",
+      values: ["default", "standard", "four-color"],
+    },
+    {
+      target: "size",
+      label: "Size",
+      values: ["default", "bridge", "poker", "small"],
+    },
+    { target: "shortcuts", label: "Shortcuts", values: ["on", "off"] },
+  ] as const;
+
   let open = $state(false);
 
   const handleOpen = (e: MouseEvent) => {
@@ -85,40 +99,18 @@
       </ul>
       <div class="whitespace"></div>
       <h3>Settings</h3>
-      <table>
-        <tbody>
-          <tr>
-            <th>Colors:</th>
-            <td>
-              <SettingToggle target="colors" value="default" /> / <SettingToggle
-                target="colors"
-                value="standard"
-              /> / <SettingToggle target="colors" value="four-color" />
-            </td>
-          </tr>
-          <tr>
-            <th>Size:</th>
-            <td>
-              <SettingToggle target="size" value="default" /> / <SettingToggle
-                target="size"
-                value="bridge"
-              /> / <SettingToggle target="size" value="poker" /> / <SettingToggle
-                target="size"
-                value="small"
-              />
-            </td>
-          </tr>
-          <tr>
-            <th>Shortcuts:</th>
-            <td>
-              <SettingToggle target="shortcuts" value="on" /> / <SettingToggle
-                target="shortcuts"
-                value="off"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="settings">
+        {#each options as { target, label, values } (target)}
+          <div role="group" aria-labelledby="setting-{target}">
+            <div class="label" id="setting-{target}">{label}</div>
+            <div class="values">
+              {#each values as value (value)}
+                <SettingToggle {target} {value} />
+              {/each}
+            </div>
+          </div>
+        {/each}
+      </div>
     </div>
   </Modal>
 {/if}
@@ -167,8 +159,6 @@
     .buttons
       display: flex
       justify-content: center
-      // Leave space for the hover animation above the icons
-      padding: 0.25rem 0.25rem 0
 
     // Display the title above the buttons on narrow displays
     @media (max-width: 30rem)
@@ -183,31 +173,46 @@
   .drawer
     display: flex
     height: 100%
+    width: 20rem
+    max-width: 100%
     flex-direction: column
 
     ul
       list-style-type: none
+      margin: 0
       padding: 0
 
     li
-      padding: 1em 0
-      border-top: 1px solid currentColor
-
-      &:last-of-type
-        border-bottom: 1px solid currentColor
+      display: flex
+      border-bottom: 2px solid var(--text-primary)
 
     .whitespace
       flex: 1
+      min-height: 2rem
 
-    table
-      font-size: 1rem
-      margin: 0 0 2em
-      width: 100%
+    h3
+      margin: 0
+      padding: 0.75rem 1rem
+      border-top: 2px solid var(--text-primary)
+      border-bottom: 2px solid var(--text-primary)
 
-      th,td
-        padding: 0.5em 0
+    .settings
+      display: flex
+      flex-direction: column
+      gap: 0.75rem
+      padding: 0.75rem 1rem 1rem
 
-      th
-        padding-right: 1em
-        text-align: left
+    .label
+      font-size: 0.875rem
+      margin-bottom: 0.25rem
+
+    // Use the background as a border between the values
+    .values
+      display: flex
+      gap: 2px
+      overflow: hidden
+      background: var(--text-primary)
+      border: 2px solid var(--text-primary)
+      border-radius: 0.5rem
+      font-size: 0.875rem
 </style>
