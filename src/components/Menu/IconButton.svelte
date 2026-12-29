@@ -65,7 +65,7 @@
     transition: transform 125ms
 
     &:focus-visible
-      outline: 3px solid black
+      outline: 2px solid black
       border-radius: 0.5em
 
     :global(svg)

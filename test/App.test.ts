@@ -157,9 +157,8 @@ it("keeps default small card size when changing colors in pileon", async () => {
   expect(cards[0]).not.toHaveClass("small");
   expect(cards[0]).not.toHaveClass("bridge");
 
-  const sizeRow = screen.getByText("Size:").closest("tr");
-  expect(sizeRow).not.toBeNull();
-  await userEvent.click(within(sizeRow!).getByText("default"));
+  const sizeGroup = screen.getByRole("group", { name: "Size" });
+  await userEvent.click(within(sizeGroup).getByText("default"));
 
   expect(cards[0]).toHaveClass("small");
   expect(cards[0]).not.toHaveClass("bridge");

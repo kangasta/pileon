@@ -141,8 +141,11 @@
       bottom: 1rem
       left: 0.5rem
 
+      // Let the content extend to the edges of the menu
       .content
         flex: 1
+        margin: 0
+        padding: 0
 
       box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.75)
 
@@ -163,10 +166,25 @@
       border-bottom: 2px solid var(--text-primary)
 
     .close
+      position: relative
       display: flex
       // Leave space for the hover animation above the icon
       padding: 0.25rem 0.25rem 0
       border-left: 2px solid var(--text-primary)
+
+      // Display the focus outline around the whole close button area, with a
+      // small gap between the borders and the outline
+      &:has(:global(button:focus-visible))
+        &::after
+          content: ""
+          position: absolute
+          inset: 2px
+          border: 2px solid black
+          border-radius: 0.25rem
+          pointer-events: none
+
+        :global(button)
+          outline: none
 
     .content
       overflow: auto
