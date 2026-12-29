@@ -1,3 +1,12 @@
+/* Big Shoulders Regular with only the characters needed for the card ranks (0-9, A, J, Q, and K).
+   Source: https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@400&text=0123456789AJQK
+   License: public/licenses/big-shoulders-OFL.txt */
+@font-face {
+	font-family: "Big Shoulders";
+	font-weight: 400;
+	src: url("./assets/big-shoulders-regular.woff2") format("woff2");
+}
+
 :root {
 	--text-red: OrangeRed;
 	--text-green: ForestGreen;

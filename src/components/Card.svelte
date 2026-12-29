@@ -54,7 +54,7 @@
   {/if}
   {#each labels as label (label)}
     <div aria-hidden="true" class="{label} label">
-      <div class="rank rank-{rank}">{rank}</div>
+      <div class="rank">{rank}</div>
       <div class="suit"><Suit {suit} /></div>
     </div>
   {/each}
@@ -144,19 +144,16 @@
       left: 0
       top: 0
 
-    .rank.rank-10
-      letter-spacing: -0.15em
-      padding-right: 0.25em
+    .rank
+      font-family: "Big Shoulders", sans-serif
+      line-height: 1.15
 
     .suit
       font-size: 0.8em
 
-  // Use narrow ranks and small suits, similarly to real playing cards
+  // Use small suits, similarly to real playing cards
   .visible.bridge .label, .visible.poker .label
     padding: 0.2em 0
-
-    .rank
-      transform: scaleX(0.75)
 
     .suit
       font-size: 0.65em
