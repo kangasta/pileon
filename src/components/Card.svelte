@@ -146,7 +146,6 @@
 
     .rank
       font-family: "Big Shoulders", sans-serif
-      font-weight: 500
       line-height: 1.15
 
     .suit
