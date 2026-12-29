@@ -33,7 +33,7 @@
     display: inline-flex
     flex-direction: column
     justify-content: center
-    height: 4.5626rem
+    height: 3.375rem
 
     // Disable blue tap-highlight on mobile chrome
     -webkit-tap-highlight-color: transparent
@@ -59,7 +59,7 @@
     border: 0px none
     color: inherit
     padding: 0
-    margin: 0.75rem
+    margin: 0 0.75rem
     transition: transform 125ms
 
     &:focus-visible
@@ -67,10 +67,12 @@
       border-radius: 0.5em
 
     :global(svg)
-      height: 2rem
+      // Avoid extra space for text descenders below the icon
+      display: block
+      height: 1.75rem
 
   div.label
-    font-size: 1rem
-    font-weight: 600
-    margin-top: -0.75rem
+    font-size: 0.8125rem
+    font-weight: 400
+    margin-top: 0.0625rem
 </style>
