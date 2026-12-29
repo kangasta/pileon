@@ -62,8 +62,10 @@
     &.open
       bottom: -1rem
 
-    &:hover
-      transform: translateY(-0.15rem)
+    // Touch devices would keep the hover styles after a tap
+    @media (hover: hover) and (pointer: fine)
+      &:hover
+        transform: translateY(-0.15rem)
 
     &:active
       box-shadow: 0 -0.25rem 1rem rgba(0, 0, 0, 0.75)
