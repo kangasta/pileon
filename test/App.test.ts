@@ -49,6 +49,18 @@ it("has an help dialog for pileon", async () => {
   expect(await screen.findByRole("dialog")).toHaveAccessibleName(helpTitle);
 });
 
+it("has a credits dialog with a link to the font license", async () => {
+  render(App);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Credits" }));
+
+  const dialog = await screen.findByRole("dialog");
+  expect(dialog).toHaveAccessibleName("Credits");
+  expect(
+    within(dialog).getByRole("link", { name: /SIL Open Font License/ }),
+  ).toHaveAttribute("href", "/licenses/big-shoulders-OFL.txt");
+});
+
 it("clears selected cards on undo in pileon", async () => {
   render(App);
 
