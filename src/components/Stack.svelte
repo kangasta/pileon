@@ -6,6 +6,7 @@
   import {
     setStackDataTransfer,
     stackLabel,
+    stackOffsetEm,
     stackWidthEm,
   } from "../utils/stack";
 
@@ -118,7 +119,7 @@
       <Card card={hidden ? null : cards[0]} stack="left" />
     {/if}
     {#if cards.length > 1}
-      <div class="nested">
+      <div class="nested" style="left: {stackOffsetEm(size)}em">
         <Stack
           cards={cards.slice(1)}
           capacity={capacity - 1}
@@ -177,6 +178,5 @@
 
   .nested
     position: absolute
-    left: 1.125em
     top: 0
 </style>

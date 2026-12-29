@@ -174,16 +174,16 @@
     position: absolute
     top: 50%
     transform: translate(-50%,-50%)
-    // Keep the center area hidden when only the left edge (1.125em) of the card
-    // is visible in a stack
-    width: 2.7em
+    // Center the labels between the card edge and the center area. When changing
+    // the widths, check that stackOffsetEm still hides the center area in stacks.
+    width: 2.8em
 
     .card.bridge &
-      width: 2.2em
+      width: 2.5em
 
     .card.small &
       height: 3.7em
-      width: 0.5em
+      width: 0.6em
 
     &.face
       background: var(--background-highlight)
