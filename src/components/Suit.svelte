@@ -34,6 +34,8 @@
 <style lang="sass">
   svg
     height: 1em
+    // Avoid cropping edges when the icon is not aligned to full pixels
+    overflow: visible
 
     &.flip
       transform: scaleY(-1)
