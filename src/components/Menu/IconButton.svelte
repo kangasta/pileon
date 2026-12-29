@@ -45,10 +45,10 @@
     // Touch devices would keep the hover styles after a tap
     @media (hover: hover) and (pointer: fine)
       &:hover button
-        transform: scale(1.1) translateY(-0.15rem)
+        transform: scale(1.05) translateY(-0.0625rem)
 
     &:active button
-      transform: scale(1.1)
+      transform: scale(1.05)
       transition: none
 
     // Display the focus outline around both the icon and the label, with a
