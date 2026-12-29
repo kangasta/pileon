@@ -18,6 +18,7 @@
 
   const cardAppearance = getCardAppearance();
   const bridge = $derived($cardAppearance.size === "bridge");
+  const poker = $derived($cardAppearance.size === "poker");
   const small = $derived($cardAppearance.size === "small");
   const fourColor = $derived($cardAppearance.fourColor);
 
@@ -45,7 +46,7 @@
     "card",
     suit,
     stack && `stack-${stack}`,
-    { bridge, small, fourColor, empty, hidden, shadow, visible },
+    { bridge, poker, small, fourColor, empty, hidden, shadow, visible },
   ]}
 >
   {#if visible}
@@ -151,7 +152,7 @@
       font-size: 0.8em
 
   // Use narrow ranks and small suits, similarly to real playing cards
-  .visible:not(.small) .label
+  .visible.bridge .label, .visible.poker .label
     padding: 0.2em 0
 
     .rank
@@ -161,7 +162,7 @@
       font-size: 0.65em
 
   // Poker size cards have more space for the labels than bridge size cards
-  .visible:not(.small, .bridge) .label
+  .visible.poker .label
     font-size: 1.1em
 
     .suit
@@ -188,11 +189,11 @@
     &.face
       background: var(--background-highlight)
 
-    &.face, .visible:not(.small, .bridge) &
+    &.face, .visible.poker &
       border: max(1px, 0.05em) solid currentColor
 
     // Leave space between the border and the suits in poker size cards
-    .visible:not(.small, .bridge) &
+    .visible.poker &
       --center-suit-size: 0.85em
       padding: 0.25em
 </style>
