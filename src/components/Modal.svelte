@@ -71,7 +71,9 @@
 >
   <div class="header">
     <h2 id={titleId}>{title}</h2>
-    <IconButton icon={closeIcon} label="Close" onClick={handleClose} />
+    <div class="close">
+      <IconButton icon={closeIcon} label="Close" onClick={handleClose} />
+    </div>
   </div>
   <div class="content">
     {@render children()}
@@ -101,7 +103,8 @@
 
     position: fixed
 
-    background: white
+    background: var(--background-modal)
+    border: 2px solid var(--text-primary)
     z-index: 6
 
     font-size: 1rem
@@ -119,7 +122,7 @@
       max-height: 90%
       width: 500px
 
-      padding: 0 1em 2em
+      padding-bottom: 2em
 
       box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.75)
 
@@ -141,8 +144,6 @@
       .content
         flex: 1
 
-      padding: 0 1em
-
       box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.75)
 
       opacity: 0
@@ -159,18 +160,27 @@
 
     .header
       display: flex
-      align-items: center
+      border-bottom: 2px solid var(--text-primary)
+
+    .close
+      display: flex
+      // Leave space for the hover animation above the icon
+      padding: 0.25rem 0.25rem 0
+      border-left: 2px solid var(--text-primary)
 
     .content
       overflow: auto
+      scrollbar-color: var(--text-primary) transparent
 
-      // Extend to the right side padding to avoid scrollbar overlapping the text.
+      // Use padding instead of margin to avoid scrollbar overlapping the text.
       // Leave a small gap to the edge to center the scrollbar in the padding.
-      margin-right: -0.85em
-      padding-right: 0.85em
+      margin-right: 0.15em
+      padding: 0 0.85em 0 1em
 
     h2
       flex: 1
+      align-self: center
       font-size: 1.5em
-      margin: 1em 0
+      margin: 0
+      padding: 0 1rem
 </style>

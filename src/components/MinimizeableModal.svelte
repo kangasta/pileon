@@ -41,8 +41,9 @@
     z-index: 2
 
     appearance: none
-    background: white
-    border: 0px none
+    background: var(--background-modal)
+    border: 2px solid var(--text-primary)
+    color: inherit
     border-radius: 0.25em
     cursor: pointer
     padding: 0.33em 0.66em 1.33rem 0.5em

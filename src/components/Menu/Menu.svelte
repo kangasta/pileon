@@ -187,14 +187,12 @@
 
     ul
       list-style-type: none
+      margin-top: 0
       padding: 0
 
     li
       padding: 1em 0
-      border-top: 1px solid currentColor
-
-      &:last-of-type
-        border-bottom: 1px solid currentColor
+      border-bottom: 1px solid currentColor
 
     .whitespace
       flex: 1
