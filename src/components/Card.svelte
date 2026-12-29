@@ -168,8 +168,8 @@
       font-size: 0.7em
 
   .center
-    border-radius: 0.25em
-    height: 5.5em
+    box-sizing: border-box
+    height: 5em
     left: 50%
     position: absolute
     top: 50%
@@ -182,10 +182,17 @@
       width: 2.2em
 
     .card.small &
-      height: 3.5em
-      padding: 0.1em
-      width: 0.3em
+      height: 3.7em
+      width: 0.5em
 
     &.face
       background: var(--background-highlight)
+
+    &.face, .visible:not(.small, .bridge) &
+      border: max(1px, 0.05em) solid currentColor
+
+    // Leave space between the border and the suits in poker size cards
+    .visible:not(.small, .bridge) &
+      --center-suit-size: 0.85em
+      padding: 0.25em
 </style>

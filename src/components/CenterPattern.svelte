@@ -49,8 +49,10 @@
   // The suit icons are centered to their positions. Thus, leave space for half
   // of an icon (0.8em x 1em) on each side.
   .center-pattern
-    inset: 0.5em 0.4em
-    position: absolute
+    font-size: var(--center-suit-size, 1em)
+    height: calc(100% - 1em)
+    margin: 0.5em 0.4em
+    position: relative
 
   span
     display: flex
