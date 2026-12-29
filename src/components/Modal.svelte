@@ -166,25 +166,8 @@
       border-bottom: 2px solid var(--text-primary)
 
     .close
-      position: relative
       display: flex
-      // Leave space for the hover animation above the icon
-      padding: 0.25rem 0.25rem 0
       border-left: 2px solid var(--text-primary)
-
-      // Display the focus outline around the whole close button area, with a
-      // small gap between the borders and the outline
-      &:has(:global(button:focus-visible))
-        &::after
-          content: ""
-          position: absolute
-          inset: 2px
-          border: 2px solid black
-          border-radius: 0.25rem
-          pointer-events: none
-
-        :global(button)
-          outline: none
 
     .content
       overflow: auto

@@ -159,8 +159,6 @@
     .buttons
       display: flex
       justify-content: center
-      // Leave space for the hover animation above the icons
-      padding: 0.25rem 0.25rem 0
 
     // Display the title above the buttons on narrow displays
     @media (max-width: 30rem)
