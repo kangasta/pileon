@@ -44,7 +44,7 @@
     background: var(--background-modal)
     border: 2px solid var(--text-primary)
     color: inherit
-    border-radius: 0.25em
+    border-radius: 0.5em
     cursor: pointer
     padding: 0.33em 0.66em 1.33rem 0.5em
 
@@ -56,7 +56,7 @@
     gap: 0.25em
     font-size: 1rem
 
-    box-shadow: 0 0 1rem rgba(0, 0, 0, 0.75)
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.75)
 
     transition: bottom 125ms, box-shadow 125ms, transform 125ms
 
@@ -69,12 +69,21 @@
         transform: translateY(-0.15rem)
 
     &:active
-      box-shadow: 0 -0.25rem 1rem rgba(0, 0, 0, 0.75)
+      box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.75)
       transform: translateY(0.1rem)
 
+    // Leave a small gap between the borders and the focus outline
     &:focus-visible
-      outline: 4px solid black
-      outline-offset: 4px
+      outline: none
+
+      &::after
+        content: ""
+        position: absolute
+        inset: 2px
+        // The bottom of the button is outside of the window
+        bottom: 1rem
+        border: 2px solid black
+        border-radius: 0.25rem
 
     :global(svg)
       height: 1.5em
