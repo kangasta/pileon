@@ -23,6 +23,8 @@ jobs:
         echo "VITE_COMMIT=\"${GITHUB_SHA}\"" >> .env
         npm run build -- --base https://pileon.net/
         cp dist/index.html dist/404.html
+        # Serve /deck with status 200 instead of 404
+        cp dist/index.html dist/deck.html
         touch dist/.nojekyll
     - name: Upload static file bundle
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
