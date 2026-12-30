@@ -4,6 +4,7 @@
   import { getCardAppearance } from "../utils/card";
 
   import CenterPattern from "./CenterPattern.svelte";
+  import FacePattern from "./FacePattern.svelte";
   import ScreenReaderOnly from "./ScreenReaderOnly.svelte";
   import Suit from "./Suit.svelte";
 
@@ -21,6 +22,7 @@
   const poker = $derived($cardAppearance.size === "poker");
   const small = $derived($cardAppearance.size === "small");
   const fourColor = $derived($cardAppearance.fourColor);
+  const design = $derived($cardAppearance.design);
 
   const labels = ["top", "bottom"];
 
@@ -59,7 +61,11 @@
     </div>
   {/each}
   <div class={["center", { face }]}>
-    {#if !small}
+    {#if face}
+      {#if design === "rank"}
+        <FacePattern {rank} {small} />
+      {/if}
+    {:else if !small}
       <CenterPattern {suit} {rank} />
     {/if}
   </div>

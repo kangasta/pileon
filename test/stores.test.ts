@@ -12,6 +12,7 @@ describe("settings", () => {
       game: "pileon",
       colors: "default",
       size: "default",
+      design: "rank",
       shortcuts: "on",
     });
   });
@@ -27,6 +28,7 @@ describe("settings", () => {
       game: "deck",
       colors: "four-color",
       size: "poker",
+      design: "rank",
       shortcuts: "on",
     });
   });

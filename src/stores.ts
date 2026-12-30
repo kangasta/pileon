@@ -6,6 +6,7 @@ export interface ISettings {
   game: "deck" | "pileon";
   colors: "default" | "standard" | "four-color";
   size: "default" | "bridge" | "poker" | "small";
+  design: "plain" | "rank";
   shortcuts: "on" | "off";
 }
 
@@ -13,6 +14,7 @@ const defaultSettings: ISettings = {
   game: "pileon",
   colors: "default",
   size: "default",
+  design: "rank",
   shortcuts: "on",
 };
 

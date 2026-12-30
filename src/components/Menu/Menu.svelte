@@ -18,6 +18,7 @@
       label: "Size",
       values: ["default", "bridge", "poker", "small"],
     },
+    { target: "design", label: "Face cards", values: ["plain", "rank"] },
     { target: "shortcuts", label: "Shortcuts", values: ["on", "off"] },
   ] as const;
 

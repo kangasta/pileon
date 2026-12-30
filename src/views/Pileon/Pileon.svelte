@@ -47,9 +47,10 @@
 
   const getAppearanceFn =
     (fallbackSize: ICardSize) =>
-    ({ size, colors }: ISettings): ICardAppearance => ({
+    ({ size, colors, design }: ISettings): ICardAppearance => ({
       size: size === "default" ? fallbackSize : size,
       fourColor: colors === "four-color",
+      design,
     });
 
   const appearance = createCardAppearance(getAppearanceFn("small"));

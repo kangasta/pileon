@@ -28,12 +28,18 @@ const cardAppearanceKey = "card-appearance";
 export interface ICardAppearance {
   size: ICardSize;
   fourColor: boolean;
+  design: ISettings["design"];
 }
 
 export type IAppearanceFn = (settings: ISettings) => ICardAppearance;
-export const defaultAppearanceFn: IAppearanceFn = ({ size, colors }) => ({
+export const defaultAppearanceFn: IAppearanceFn = ({
+  size,
+  colors,
+  design,
+}) => ({
   size: size === "default" ? "poker" : size,
   fourColor: colors === "four-color",
+  design,
 });
 
 export interface ICardAppearanceStore extends Readable<ICardAppearance> {

@@ -20,9 +20,10 @@ vi.mock("svelte", () => ({
 
 const makeAppearanceFn =
   (defaultSize: ICardSize) =>
-  ({ size, colors }: ISettings): ICardAppearance => ({
+  ({ size, colors, design }: ISettings): ICardAppearance => ({
     size: size === "default" ? defaultSize : size,
     fourColor: colors === "four-color",
+    design,
   });
 
 beforeEach(() => {
@@ -31,6 +32,7 @@ beforeEach(() => {
     game: "pileon",
     colors: "default",
     size: "default",
+    design: "rank",
     shortcuts: "on",
   });
 });
@@ -38,28 +40,53 @@ beforeEach(() => {
 describe("createCardAppearance", () => {
   it("keeps updated appearanceFn when settings change", () => {
     const appearance = createCardAppearance(makeAppearanceFn("bridge"));
-    expect(get(appearance)).toEqual({ size: "bridge", fourColor: false });
+    expect(get(appearance)).toEqual({
+      size: "bridge",
+      fourColor: false,
+      design: "rank",
+    });
 
     appearance.setAppearanceFn(makeAppearanceFn("small"));
-    expect(get(appearance)).toEqual({ size: "small", fourColor: false });
+    expect(get(appearance)).toEqual({
+      size: "small",
+      fourColor: false,
+      design: "rank",
+    });
 
     settings.update((prev) => ({ ...prev, colors: "four-color" }));
-    expect(get(appearance)).toEqual({ size: "small", fourColor: true });
+    expect(get(appearance)).toEqual({
+      size: "small",
+      fourColor: true,
+      design: "rank",
+    });
     expect(get(getCardAppearance())).toEqual({
       size: "small",
       fourColor: true,
+      design: "rank",
     });
   });
 
   it("preserves colors when appearanceFn updates after viewport changes", () => {
     const appearance = createCardAppearance(makeAppearanceFn("small"));
     settings.update((prev) => ({ ...prev, colors: "four-color" }));
-    expect(get(appearance)).toEqual({ size: "small", fourColor: true });
+    expect(get(appearance)).toEqual({
+      size: "small",
+      fourColor: true,
+      design: "rank",
+    });
 
     appearance.setAppearanceFn(makeAppearanceFn("bridge"));
-    expect(get(appearance)).toEqual({ size: "bridge", fourColor: true });
+    expect(get(appearance)).toEqual({
+      size: "bridge",
+      fourColor: true,
+      design: "rank",
+    });
 
     settings.update((prev) => ({ ...prev, size: "poker" }));
-    expect(get(appearance)).toEqual({ size: "poker", fourColor: true });
+    expect(get(appearance)).toEqual({
+      size: "poker",
+      fourColor: true,
+      design: "rank",
+    });
   });
 });

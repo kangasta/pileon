@@ -20,6 +20,7 @@ beforeEach(() => {
     game: "pileon",
     colors: "default",
     size: "default",
+    design: "rank",
     shortcuts: "on",
   });
 });
@@ -174,4 +175,21 @@ it("keeps default small card size when changing colors in pileon", async () => {
 
   expect(cards[0]).toHaveClass("small");
   expect(cards[0]).not.toHaveClass("bridge");
+});
+
+it("allows changing the design of the face cards", async () => {
+  const { container } = render(App);
+
+  expect(container.querySelectorAll(".face")).toHaveLength(12);
+  expect(container.querySelectorAll(".face svg")).toHaveLength(12);
+
+  await userEvent.click(await screen.findByLabelText("Menu"));
+  const designGroup = screen.getByRole("group", { name: "Face cards" });
+  await userEvent.click(within(designGroup).getByText("plain"));
+
+  expect(container.querySelectorAll(".face")).toHaveLength(12);
+  expect(container.querySelectorAll(".face svg")).toHaveLength(0);
+
+  await userEvent.click(within(designGroup).getByText("rank"));
+  expect(container.querySelectorAll(".face svg")).toHaveLength(12);
 });
