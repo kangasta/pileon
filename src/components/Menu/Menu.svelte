@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { actions, settings } from "../../stores";
+  import { game } from "../../router";
+  import { actions } from "../../stores";
   import Modal from "../Modal.svelte";
 
+  import GameLink from "./GameLink.svelte";
   import IconButton from "./IconButton.svelte";
   import SettingToggle from "./SettingToggle.svelte";
 
-  const title = $derived($settings.game === "deck" ? "Deck" : "Pileon");
+  const title = $derived($game === "deck" ? "Deck" : "Pileon");
 
   const options = [
     {
@@ -88,14 +90,10 @@
     <div class="drawer">
       <ul>
         <li>
-          <SettingToggle target="game" value="pileon">
-            Pileon solitaire
-          </SettingToggle>
+          <GameLink target="pileon">Pileon solitaire</GameLink>
         </li>
         <li>
-          <SettingToggle target="game" value="deck">
-            Deck of cards
-          </SettingToggle>
+          <GameLink target="deck">Deck of cards</GameLink>
         </li>
       </ul>
       <div class="whitespace"></div>

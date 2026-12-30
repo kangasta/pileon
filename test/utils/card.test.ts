@@ -29,7 +29,6 @@ const makeAppearanceFn =
 beforeEach(() => {
   context.clear();
   settings.set({
-    game: "pileon",
     colors: "default",
     size: "default",
     design: "rank",

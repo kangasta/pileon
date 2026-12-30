@@ -3,7 +3,6 @@ import { writable } from "svelte/store";
 const settingsKey = "settings";
 
 export interface ISettings {
-  game: "deck" | "pileon";
   colors: "default" | "standard" | "four-color";
   size: "default" | "bridge" | "poker" | "small";
   design: "plain" | "rank";
@@ -11,7 +10,6 @@ export interface ISettings {
 }
 
 const defaultSettings: ISettings = {
-  game: "pileon",
   colors: "default",
   size: "default",
   design: "rank",
