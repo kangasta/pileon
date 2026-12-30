@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen, within } from "@testing-library/svelte";
+import { render, screen, waitFor, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import * as focusTrap from "focus-trap";
 
@@ -16,8 +16,8 @@ vi.mock("focus-trap", { spy: true });
 vi.mocked(focusTrap.createFocusTrap).mockImplementation(createFocusTrapMock);
 
 beforeEach(() => {
+  history.replaceState(null, "", "/");
   settings.set({
-    game: "pileon",
     colors: "default",
     size: "default",
     design: "rank",
@@ -112,7 +112,7 @@ it("has the name of the selected game as the main heading", async () => {
 
   await userEvent.click(await screen.findByLabelText("Menu"));
   await userEvent.click(
-    await screen.findByRole("button", { name: "Deck of cards" }),
+    await screen.findByRole("link", { name: "Deck of cards" }),
   );
   expect(heading).toHaveTextContent(/^Deck$/);
 });
@@ -123,7 +123,7 @@ it("allows shuffling the deck", async () => {
   // Change game to deck
   await userEvent.click(await screen.findByLabelText("Menu"));
   await userEvent.click(
-    await screen.findByRole("button", { name: "Deck of cards" }),
+    await screen.findByRole("link", { name: "Deck of cards" }),
   );
   await userEvent.click(await screen.findByLabelText("Close"));
 
@@ -192,4 +192,41 @@ it("allows changing the design of the face cards", async () => {
 
   await userEvent.click(within(designGroup).getByText("rank"));
   expect(container.querySelectorAll(".face svg")).toHaveLength(12);
+});
+
+it("displays the game based on the path", async () => {
+  history.replaceState(null, "", "/deck");
+  render(App);
+
+  const heading = screen.getByRole("heading", { level: 1 });
+  expect(heading).toHaveTextContent(/^Deck$/);
+  expect(document.title).toBe("Deck of cards");
+
+  await userEvent.click(await screen.findByLabelText("Menu"));
+  const deckLink = screen.getByRole("link", { name: "Deck of cards" });
+  const pileonLink = screen.getByRole("link", { name: "Pileon solitaire" });
+  expect(deckLink).toHaveAttribute("href", "/deck");
+  expect(deckLink).toHaveAttribute("aria-current", "page");
+  expect(pileonLink).toHaveAttribute("href", "/");
+  expect(pileonLink).not.toHaveAttribute("aria-current");
+
+  await userEvent.click(pileonLink);
+  expect(location.pathname).toBe("/");
+  expect(heading).toHaveTextContent(/^Pileon$/);
+  expect(document.title).toBe("Pileon solitaire");
+  expect(pileonLink).toHaveAttribute("aria-current", "page");
+
+  // Back button should return to the previous game
+  history.back();
+  await waitFor(() => expect(heading).toHaveTextContent(/^Deck$/));
+  expect(location.pathname).toBe("/deck");
+});
+
+it("displays pileon if the path is unknown", async () => {
+  history.replaceState(null, "", "/index.html");
+  render(App);
+
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    /^Pileon$/,
+  );
 });

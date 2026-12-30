@@ -1,16 +1,12 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
-
   import { settings, type ISettings } from "../../stores";
 
   interface IProps {
     target: keyof ISettings;
     value: string;
-    /** Content of the button. Defaults to the value. */
-    children?: Snippet;
   }
 
-  let { target, value, children }: IProps = $props();
+  let { target, value }: IProps = $props();
 
   const { update } = settings;
 
@@ -25,11 +21,11 @@
 
 <button
   aria-pressed={pressed ? "true" : "false"}
-  class={{ pressed, item: children !== undefined }}
+  class={{ pressed }}
   disabled={pressed}
   onclick={onClick}
 >
-  {#if children}{@render children()}{:else}{value}{/if}
+  {value}
 </button>
 
 <style lang="sass">
@@ -52,16 +48,6 @@
 
     // Disable blue tap-highlight on mobile chrome
     -webkit-tap-highlight-color: transparent
-
-    // Display game selection as a list item
-    &.item
-      justify-content: space-between
-      // Align the center of the indicator with the center of the close button
-      padding: 0.875rem 1.3125rem 0.875rem 1rem
-
-      // Display the indicator at the end of the line
-      &::before
-        order: 1
 
     // Touch devices would keep the hover styles after a tap
     @media (hover: hover) and (pointer: fine)
