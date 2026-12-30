@@ -4,6 +4,7 @@
   import { getCardAppearance } from "../utils/card";
 
   import CenterPattern from "./CenterPattern.svelte";
+  import FacePattern from "./FacePattern.svelte";
   import ScreenReaderOnly from "./ScreenReaderOnly.svelte";
   import Suit from "./Suit.svelte";
 
@@ -59,7 +60,9 @@
     </div>
   {/each}
   <div class={["center", { face }]}>
-    {#if !small}
+    {#if face}
+      <FacePattern {rank} {small} />
+    {:else if !small}
       <CenterPattern {suit} {rank} />
     {/if}
   </div>
