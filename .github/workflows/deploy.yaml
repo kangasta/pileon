@@ -8,12 +8,9 @@ permissions:
   contents: read
 
 jobs:
-  deploy-pages:
-    name: Deploy to pages
+  build:
+    name: Build
     runs-on: ubuntu-latest
-    permissions:
-      # Required for pushing to the gh-pages branch
-      contents: write
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -27,6 +24,31 @@ jobs:
         npm run build -- --base https://pileon.net/
         cp dist/index.html dist/404.html
         touch dist/.nojekyll
+    - name: Upload static file bundle
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: dist
+        path: dist
+        if-no-files-found: error
+        # Include .nojekyll
+        include-hidden-files: true
+        retention-days: 1
+
+  # Use separate job for deployment to avoid running npm scripts with write permissions
+  deploy-pages:
+    name: Deploy to pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      # Required for pushing to the gh-pages branch
+      contents: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Download static file bundle
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: dist
+        path: dist
     - name: Deploy to pages
       uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # 4.9.0
       with:
