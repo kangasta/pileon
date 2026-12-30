@@ -56,7 +56,8 @@
     // Display game selection as a list item
     &.item
       justify-content: space-between
-      padding: 0.875rem 1rem
+      // Align the center of the indicator with the center of the close button
+      padding: 0.875rem 1.3125rem 0.875rem 1rem
 
       // Display the indicator at the end of the line
       &::before
