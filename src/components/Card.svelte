@@ -22,6 +22,7 @@
   const poker = $derived($cardAppearance.size === "poker");
   const small = $derived($cardAppearance.size === "small");
   const fourColor = $derived($cardAppearance.fourColor);
+  const design = $derived($cardAppearance.design);
 
   const labels = ["top", "bottom"];
 
@@ -61,7 +62,9 @@
   {/each}
   <div class={["center", { face }]}>
     {#if face}
-      <FacePattern {rank} {small} />
+      {#if design === "rank"}
+        <FacePattern {rank} {small} />
+      {/if}
     {:else if !small}
       <CenterPattern {suit} {rank} />
     {/if}
