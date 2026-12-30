@@ -46,6 +46,11 @@
   </p>
   <h3>Keyboard controls</h3>
   <p>
+    Undo a move with the browser Back button, <kbd>Ctrl</kbd> + <kbd>Z</kbd>
+    or <kbd>⌘</kbd> + <kbd>Z</kbd>. When no moves remain to undo, Back works as
+    usual.
+  </p>
+  <p>
     To play with a keyboard, move between the piles with <kbd>Tab</kbd> and
     select a pile with <kbd>Enter</kbd> or <kbd>Space</kbd>. Press
     <kbd>Shift</kbd> + <kbd>Enter</kbd> or <kbd>Shift</kbd> + <kbd>Space</kbd>

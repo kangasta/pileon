@@ -170,6 +170,41 @@ it("allows moving cards and undoing the move with keyboard", async () => {
   expect(getStack(15)).toHaveAccessibleName("Stack 15: empty.");
 });
 
+it("reserves one history entry and undoes one move per Back", async () => {
+  const push = vi.spyOn(window.history, "pushState");
+  render(App);
+  expect(push).not.toHaveBeenCalled();
+  await userEvent.click(getStack(2));
+  await userEvent.click(getStack(15));
+  await userEvent.click(getStack(15));
+  await userEvent.click(getStack(2));
+  expect(push).toHaveBeenCalledTimes(1);
+
+  window.history.back();
+  await waitFor(() =>
+    expect(getStack(15)).toHaveAccessibleName(/ace of clubs/),
+  );
+  expect(push).toHaveBeenCalledTimes(2);
+  window.history.back();
+  await waitFor(() => expect(getStack(2)).toHaveAccessibleName(/ace of clubs/));
+  expect(push).toHaveBeenCalledTimes(2);
+  expect(window.history.state?.pileonUndo).toBeFalsy();
+});
+
+it("clears the Back entry on manual undo and shuffle", async () => {
+  render(App);
+  await fireEvent.dblClick(getStack(2));
+  expect(window.history.state?.pileonUndo).toBe(true);
+  await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+  await waitFor(() => expect(window.history.state?.pileonUndo).toBeFalsy());
+  await fireEvent.dblClick(getStack(2));
+  const dialog = await screen.findByRole("dialog", { name: "Completed" });
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Shuffle" }),
+  );
+  await waitFor(() => expect(window.history.state?.pileonUndo).toBeFalsy());
+});
+
 it("moves focus to a stack with keyboard shortcuts", async () => {
   render(App);
   const indicator = screen.getByText("Q", { selector: "kbd" });

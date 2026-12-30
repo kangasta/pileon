@@ -79,21 +79,59 @@
     }
   };
 
+  // Reserve one same-page entry while moves are available. Returning to
+  // the original entry undoes one move, then re-arms Back only if needed.
+  // A long game should never leave a trail of moves in browser history.
+  let armed = false;
+  let removing = false;
+
+  const syncBackButton = () => {
+    if (pilesHistory.length > 1 && !armed && !removing) {
+      window.history.pushState({ pileonUndo: true }, "");
+      armed = true;
+    } else if (pilesHistory.length === 1 && armed) {
+      releaseBackButton();
+    }
+  };
+
+  const releaseBackButton = () => {
+    if (armed && window.history.state?.pileonUndo) {
+      armed = false;
+      removing = true;
+      window.history.back();
+    }
+  };
+
+  const onPopState = (e: PopStateEvent) => {
+    // Button/keyboard Undo or Shuffle already changed the game. A new
+    // move may have been made while waiting for the asynchronous pop.
+    if (removing || e.state?.pileonUndo) {
+      removing = false;
+      armed = !!e.state?.pileonUndo;
+      syncBackButton();
+    } else if (armed) {
+      armed = false;
+      undo(e);
+    }
+  };
+
   const shuffle = (e: KeyboardEvent | MouseEvent) => {
     e.stopPropagation();
 
     selected = [undefined, []];
     pilesHistory = [deal()];
     events = [newEvent("start")];
+    releaseBackButton();
   };
 
-  const undo = (e: KeyboardEvent | MouseEvent) => {
+  const undo = (e: KeyboardEvent | MouseEvent | PopStateEvent) => {
     e.stopPropagation();
 
     if (pilesHistory.length > 1) {
       selected = [undefined, []];
       pilesHistory = pilesHistory.slice(0, pilesHistory.length - 1);
       addEvent("undo");
+      syncBackButton();
     }
   };
 
@@ -104,6 +142,7 @@
 
       pilesHistory = [...pilesHistory, nextPiles];
       addEvent("move");
+      syncBackButton();
     } catch (_) {
       // Ignore error for now. The error message could be displayed to the user as well.
     }
@@ -146,6 +185,7 @@
 
       pilesHistory = [...pilesHistory, nextPiles];
       addEvent("move");
+      syncBackButton();
     } catch (_) {
       // Ignore error for now. The error message could be displayed to the user as well.
     }
@@ -193,10 +233,14 @@
   });
 
   onMount(() => {
+    // Reloading a game starts a new deal, even on the undo entry.
+    armed = !!window.history.state?.pileonUndo;
+    releaseBackButton();
     actions.update((prev: IActions) => ({ ...prev, help, shuffle, undo }));
   });
 
   onDestroy(() => {
+    releaseBackButton();
     actions.update((prev: IActions) => ({
       ...prev,
       help: undefined,
@@ -206,7 +250,11 @@
   });
 </script>
 
-<svelte:window onkeydown={onKeyDown} onpointerdown={onPointerDown} />
+<svelte:window
+  onkeydown={onKeyDown}
+  onpointerdown={onPointerDown}
+  onpopstate={onPopState}
+/>
 <main
   bind:clientHeight={mainHeight}
   bind:clientWidth={mainWidth}
